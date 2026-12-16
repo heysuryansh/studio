@@ -70,7 +70,7 @@ export async function searchFree(query) {
   return pages.sort((a, b) => a.index - b.index).map(p => {
     const ii = p.imageinfo?.[0]; if (!ii || !/^image\/(jpeg|png|webp)$/.test(ii.mime) || ii.width < 800) return null;
     const m = ii.extmetadata || {}, lic = licence(m.LicenseShortName?.value);
-    if (!lic.ok || !ii.thumburl?.startsWith('https://upload.wikimedia.org/')) return null;
+    if (!lic.ok || !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(ii.thumburl || '')) return null;
     return { id: 'c' + p.pageid, url: ii.thumburl, credit: { title: p.title.replace(/^File:/, ''), author: plain(m.Artist?.value).slice(0, 120) || 'Unknown author', licence: m.LicenseShortName.value, words: lic.words, page: ii.descriptionurl } };
   }).filter(Boolean).slice(0, 12);
 }
