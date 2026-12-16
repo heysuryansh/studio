@@ -1,5 +1,7 @@
 # Studio
 
+[![Studio: a sentence in, a checked, finished video out](docs/banner.png)](https://heysuryansh.github.io/studio/)
+
 **A sentence in. A checked, finished video out.**
 
 Studio brings two of my tools into one place: **Reel Maker** (short vertical videos from a script) and **Product Studio** (a recorded demo of your own product). It is a design project first: 23 designed screens for desktop and mobile, a case study, and a working reel maker you can use in your browser.
