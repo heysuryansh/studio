@@ -4,7 +4,7 @@
 
 **A sentence in. A checked, finished video out.**
 
-Studio brings two of my tools into one place: **Reel Maker** (short vertical videos from a script) and **Product Studio** (a recorded demo of your own product). It is a design project first: 23 designed screens for desktop and mobile, a case study, and a working reel maker you can use in your browser.
+Studio brings two of my tools into one place: **Reel Maker** (short vertical videos from a script) and **Product Studio** (a recorded demo of your own product). It is a design project first: 25 designed screens for desktop and mobile, a case study, and a working reel maker you can use in your browser.
 
 ### [Try it now →](https://heysuryansh.github.io/studio/)
 
@@ -19,6 +19,19 @@ No sign-up, no install, no key needed.
 | **Record my product** | The designed flow for signing in, walking through and recording a product demo | **Prototype.** Recording a live product needs the real engine below |
 
 The prototype screens say "Prototype · sample content" at the top so nobody mistakes them for the working part.
+
+## Design decisions
+
+Six choices shape the product. Each one came with something I said no to.
+
+1. **The plan is the interface.** The main screen is the numbered scene plan: read it, change a line, approve. *Said no to* a timeline editor and a chat-only app.
+2. **Choose by eye, never by name.** Every caption style, look and transition is a live tile on your own frame. *Said no to* a dropdown of style names.
+3. **A refusal is a feature.** Each check is shown, a failure is explained in one line, and the fix happens in view. *Said no to* a silent auto-fix.
+4. **You sign in, the agent never does.** The hand-off has its own screen, with a plain line on what the agent will and will not touch. *Said no to* saving a login to make it faster.
+5. **The phone decides, the desktop makes.** The phone is built for the seconds it takes to approve a plan. *Said no to* a full editor squeezed onto a phone.
+6. **Blue means the agent.** Blue is only the agent acting or proposing, ink is yours, amber is a gap, green is a passed check. *Said no to* a dark, cinematic editor theme.
+
+[Read the full case study →](https://heysuryansh.github.io/studio/#/play/Main) It covers the problem, the motion rules, the visual system and what I would test next.
 
 ## Run the real engines
 
