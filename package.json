@@ -1,0 +1,23 @@
+{
+  "name": "studio",
+  "version": "0.1.0",
+  "description": "Studio: one app for reels and product demos. A real in-browser reel maker plus the full designed prototype.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "screens": "node tools/compile-screens.mjs",
+    "dev": "npm run screens && vite",
+    "build": "npm run screens && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "mp4-muxer": "^5.2.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "node-html-parser": "^9.0.22",
+    "vite": "^8.4.4"
+  }
+}

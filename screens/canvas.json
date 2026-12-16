@@ -1,0 +1,284 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T12:20:00Z"
+ },
+ "title": "Studio, an agentic video maker",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1400,
+   "h": 9600,
+   "title": "Case study page",
+   "expand": "fill"
+  },
+  "Cover.dc.html": {
+   "x": 1560,
+   "y": 0,
+   "w": 808,
+   "h": 632,
+   "title": "Behance cover 808 x 632"
+  },
+  "desktop/Brief.dc.html": {
+   "x": 1560,
+   "y": 975,
+   "w": 1440,
+   "h": 1180,
+   "title": "Desktop \u00b7 1 Brief",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/Media.dc.html": {
+   "x": 3080,
+   "y": 975,
+   "w": 1440,
+   "h": 1000,
+   "title": "Desktop \u00b7 2 Add pictures",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/Writing.dc.html": {
+   "x": 4600,
+   "y": 975,
+   "w": 1440,
+   "h": 1260,
+   "title": "Desktop \u00b7 3 Plan being written",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/Plan.dc.html": {
+   "x": 6120,
+   "y": 975,
+   "w": 1440,
+   "h": 1260,
+   "title": "Desktop \u00b7 4 Plan and the gap",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/Look.dc.html": {
+   "x": 7640,
+   "y": 975,
+   "w": 1440,
+   "h": 900,
+   "title": "Desktop \u00b7 5 Look",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/Make.dc.html": {
+   "x": 9160,
+   "y": 975,
+   "w": 1440,
+   "h": 900,
+   "title": "Desktop \u00b7 6 Making and checks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/Review.dc.html": {
+   "x": 10680,
+   "y": 975,
+   "w": 1440,
+   "h": 1040,
+   "title": "Desktop \u00b7 7 Review",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/Done.dc.html": {
+   "x": 12200,
+   "y": 975,
+   "w": 1440,
+   "h": 900,
+   "title": "Desktop \u00b7 8 Hand-over done",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "mobile/Home.dc.html": {
+   "x": 1560,
+   "y": 2635,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile \u00b7 1 Home",
+   "is_interactive": true
+  },
+  "mobile/New.dc.html": {
+   "x": 2030,
+   "y": 2635,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile \u00b7 2 New video",
+   "is_interactive": true
+  },
+  "mobile/Writing.dc.html": {
+   "x": 2500,
+   "y": 2635,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile \u00b7 3 Plan being written",
+   "is_interactive": true
+  },
+  "mobile/Plan.dc.html": {
+   "x": 2970,
+   "y": 2635,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile \u00b7 4 Plan",
+   "is_interactive": true
+  },
+  "mobile/Making.dc.html": {
+   "x": 3440,
+   "y": 2635,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile \u00b7 5 Making",
+   "is_interactive": true
+  },
+  "mobile/Ready.dc.html": {
+   "x": 3910,
+   "y": 2635,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile \u00b7 6 Ready and share",
+   "is_interactive": true
+  },
+  "desktop/DemoBrief.dc.html": {
+   "x": 1560,
+   "y": 3780,
+   "w": 1440,
+   "h": 980,
+   "title": "Desktop demo \u00b7 1 Brief",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/DemoSignin.dc.html": {
+   "x": 3080,
+   "y": 3780,
+   "w": 1440,
+   "h": 900,
+   "title": "Desktop demo \u00b7 2 You sign in",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/DemoWalk.dc.html": {
+   "x": 4600,
+   "y": 3780,
+   "w": 1440,
+   "h": 1040,
+   "title": "Desktop demo \u00b7 3 Plan and walk",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/DemoRecord.dc.html": {
+   "x": 6120,
+   "y": 3780,
+   "w": 1440,
+   "h": 900,
+   "title": "Desktop demo \u00b7 4 Making and checks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "desktop/DemoDone.dc.html": {
+   "x": 7640,
+   "y": 3780,
+   "w": 1440,
+   "h": 980,
+   "title": "Desktop demo \u00b7 5 Video, article, deck",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "mobile/DemoSignin.dc.html": {
+   "x": 1560,
+   "y": 5220,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile demo \u00b7 1 You sign in",
+   "is_interactive": true
+  },
+  "mobile/DemoPlan.dc.html": {
+   "x": 2030,
+   "y": 5220,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile demo \u00b7 2 Plan",
+   "is_interactive": true
+  },
+  "mobile/DemoMaking.dc.html": {
+   "x": 2500,
+   "y": 5220,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile demo \u00b7 3 Making",
+   "is_interactive": true
+  },
+  "mobile/DemoReady.dc.html": {
+   "x": 2970,
+   "y": 5220,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile demo \u00b7 4 Ready",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Cover.dc.html",
+  "desktop/Brief.dc.html",
+  "desktop/Media.dc.html",
+  "desktop/Writing.dc.html",
+  "desktop/Plan.dc.html",
+  "desktop/Look.dc.html",
+  "desktop/Make.dc.html",
+  "desktop/Review.dc.html",
+  "desktop/Done.dc.html",
+  "mobile/Home.dc.html",
+  "mobile/New.dc.html",
+  "mobile/Writing.dc.html",
+  "mobile/Plan.dc.html",
+  "mobile/Making.dc.html",
+  "mobile/Ready.dc.html",
+  "desktop/DemoBrief.dc.html",
+  "desktop/DemoSignin.dc.html",
+  "desktop/DemoWalk.dc.html",
+  "desktop/DemoRecord.dc.html",
+  "desktop/DemoDone.dc.html",
+  "mobile/DemoSignin.dc.html",
+  "mobile/DemoPlan.dc.html",
+  "mobile/DemoMaking.dc.html",
+  "mobile/DemoReady.dc.html"
+ ],
+ "notes": {
+  "desk": {
+   "x": 1560,
+   "y": 740,
+   "text": "Desktop: make. Clickable, start at Brief",
+   "kind": "title1",
+   "maxW": 12000
+  },
+  "mob": {
+   "x": 1560,
+   "y": 2400,
+   "text": "Mobile: decide. Clickable, start at Home",
+   "kind": "title1",
+   "maxW": 2800
+  },
+  "ddemo": {
+   "x": 1560,
+   "y": 3545,
+   "text": "Desktop: record my product. Clickable, start at Demo Brief",
+   "kind": "title1",
+   "maxW": 7600
+  },
+  "mdemo": {
+   "x": 1560,
+   "y": 4985,
+   "text": "Mobile: product demo. Start at New video, pick Product demo",
+   "kind": "title1",
+   "maxW": 2800
+  }
+ },
+ "designSystems": []
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desktop · Add media</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1556d4}a:hover{color:#0b1b2b}
+button{font-family:inherit;cursor:pointer}
+
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0b1b2b; background: #f5f7f9; min-height: 900px; width: 100%; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid #e3e8ed; background: #ffffff">
+<div style="display: flex; align-items: center; gap: 10px"><a href="Brief.dc.html" aria-label="Studio, start a new video" style="display: flex; align-items: center; gap: 10px; color: #0b1b2b; text-decoration: none"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 7px; background: #0b1b2b; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#fff" stroke-width="1.5"/><path d="M6.6 5.6v4.8L10.4 8z" fill="#fff"/></svg></span><span style="font-size: 15px; font-weight: 600">Studio</span></a><span style="color: #c4ccd4">/</span><span style="font-size: 14px; font-weight: 500">New video</span><span style="font-size: 11px; font-weight: 500; color: #5e6f80; background: #f5f7f9; padding: 3px 8px; border-radius: 6px">Reel · 9:16</span></div>
+<ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><li aria-current="step" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #0b1b2b"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 7px; background: #e8effc; display: inline-flex; align-items: center; justify-content: center; flex: none"><span style="width: 6px; height: 6px; border-radius: 3px; background: #1556d4"></span></span>Brief</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Plan</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Look</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Make</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Deliver</li></ol>
+<div style="display: flex; align-items: center; gap: 12px"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid #e3e8ed; border-radius: 8px; background: #ffffff; font-size: 13px; font-weight: 500; color: #0b1b2b">Share</button><span aria-label="Suryansh Srivastava" role="img" style="width: 30px; height: 30px; border-radius: 15px; background: #d6e2f0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600">SS</span></div>
+</header>
+
+<main style="flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 40px 24px 120px; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px">
+<div><a href="Brief.dc.html" style="font-size: 13px; color: #5e6f80; text-decoration: none">Back to brief</a><h1 style="margin: 8px 0 0; font-size: 28px; font-weight: 600">Pictures for this video</h1></div>
+<div role="tablist" aria-label="Source" style="display: flex; gap: 4px; padding: 4px; background: #ffffff; border: 1px solid #e3e8ed; border-radius: 10px">
+<button type="button" role="tab" aria-selected="{{ mineSel }}" onClick="{{ showMine }}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 7px; background: {{ mineBg }}; color: {{ mineFg }}; font-size: 13px; font-weight: 600">Your photos</button>
+<button type="button" role="tab" aria-selected="{{ freeSel }}" onClick="{{ showFree }}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 7px; background: {{ freeBg }}; color: {{ freeFg }}; font-size: 13px; font-weight: 600">Free media</button>
+</div></div>
+<sc-if value="{{ onFree }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 20px">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search free media</label>
+<input id="q" value="night sky" style="flex: 1 1 320px; height: 44px; padding: 0 14px; border: 1px solid #e3e8ed; border-radius: 10px; font: inherit; font-size: 16px; color: #0b1b2b; background: #ffffff">
+<span style="font-size: 13px; color: #3d4f60">Each licence is said in plain words. Credits are written for you.</span>
+</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px">
+<sc-for list="{{ list }}" as="item" hint-placeholder-count="5">
+<button type="button" onClick="{{ item.toggle }}" aria-pressed="{{ item.pressed }}" style="position: relative; padding: 0; border: 0; background: transparent; text-align: left; display: flex; flex-direction: column; gap: 8px">
+<span style="position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; outline: {{ item.ring }}; outline-offset: 2px"><img src="{{ item.src }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"><span aria-hidden="true" style="position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: {{ item.dotBg }}; border: 2px solid #ffffff; color: #ffffff; font-size: 12px; font-weight: 700">{{ item.mark }}</span></span>
+<span style="font-size: 13px; font-weight: 500; color: #0b1b2b">{{ item.name }}</span>
+<span style="font-size: 12px; color: #5e6f80">{{ item.lic }}</span>
+</button>
+</sc-for>
+</div>
+</main>
+<div style="position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 24px; background: #ffffff; border-top: 1px solid #e3e8ed">
+<span style="font-size: 14px"><strong style="font-weight: 600">{{ count }} selected</strong><span style="color: #5e6f80"> · nothing is used until you choose it</span></span>
+<a href="Brief.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 10px; background: #0b1b2b; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none">Use these</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { tab: 'mine', picked: { m0: true, m1: true, m2: true, m3: true, m4: true } };
+}
+renderVals() {
+const mine = [{"src": "/_blob/4f455a0a9118cecd9120a58b619301de", "name": "Night sky, Ladakh"}, {"src": "/_blob/36dbecda413122a71d793d8a79c5e7fe", "name": "Dunes after dark"}, {"src": "/_blob/3555c445533120a61fc211b442c3f824", "name": "Still lake"}, {"src": "/_blob/2e1033e17c4c7071d8e2d2459f48ea72", "name": "Aurora over the shore"}, {"src": "/_blob/15e4d973806d981eda6561910767fd5d", "name": "Aurora, Lofoten"}];
+const free = [{"src": "/_blob/002b7e59c215f4367eaad4212b4bb2d7", "name": "City glow fading", "lic": "CC0"}, {"src": "/_blob/f909f5fe4499844bdc2bd41c1a552924", "name": "Ridge at night", "lic": "Public domain"}, {"src": "/_blob/9ea2d4be3c987c52be5deb51f9bc2855", "name": "Lofoten coast", "lic": "CC0"}, {"src": "/_blob/f5e0a584c7aa18d87b5c90b0f0d08b96", "name": "Milky Way core", "lic": "CC0"}, {"src": "/_blob/0d44ca5a0e5b5714a8ba3fbe029bf9fd", "name": "Clear night", "lic": "Public domain"}, {"src": "/_blob/345f2b54831818307df681e7994536b2", "name": "Pale band of stars", "lic": "CC0"}];
+const onFree = this.state.tab === 'free';
+const src = onFree ? free.map((x, i) => ({ ...x, key: 'f' + i })) : mine.map((x, i) => ({ ...x, lic: 'Your photo', key: 'm' + i }));
+const picked = this.state.picked;
+const list = src.map((x) => {
+  const on = !!picked[x.key];
+  return { ...x, pressed: on ? 'true' : 'false', ring: on ? '2px solid #1556d4' : '0px solid transparent', dotBg: on ? '#1556d4' : 'rgba(11,27,43,0.35)', mark: on ? '✓' : '', toggle: () => this.setState({ picked: { ...picked, [x.key]: !on } }) };
+});
+const count = Object.keys(picked).filter((k) => picked[k]).length;
+return { list, count, onFree,
+  mineSel: onFree ? 'false' : 'true', freeSel: onFree ? 'true' : 'false',
+  mineBg: onFree ? 'transparent' : '#0b1b2b', mineFg: onFree ? '#3d4f60' : '#ffffff',
+  freeBg: onFree ? '#0b1b2b' : 'transparent', freeFg: onFree ? '#ffffff' : '#3d4f60',
+  showMine: () => this.setState({ tab: 'mine' }), showFree: () => this.setState({ tab: 'free' }) };
+}
+}
+</script>
+</body>
+</html>

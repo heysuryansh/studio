@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile · Making</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1556d4}a:hover{color:#0b1b2b}
+button{font-family:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #1556d4;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #1c1d1f; font-family: Inter, system-ui, sans-serif; color: #0b1b2b; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+<div style="height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600; color: #ffffff; flex: none"><span>9:41</span><span aria-hidden="true" style="display: flex; gap: 6px; align-items: center"><svg width="17" height="11" viewBox="0 0 17 11" fill="#ffffff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="#ffffff" opacity="0.4"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#ffffff"/><rect x="23" y="4" width="1.5" height="4" rx="0.7" fill="#ffffff" opacity="0.4"/></svg></span></div><div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 12px 12px; color: #ffffff"><span style="width: 44px"></span><span style="text-align: center"><span style="display: block; font-size: 15px; font-weight: 600">See more stars</span><span style="display: block; font-size: 12px; color: #c9ced4">Making your video</span></span><span style="width: 44px"></span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 8px 20px 0">
+<div style="position: relative; width: 236px; height: 420px; border-radius: 18px; overflow: hidden; background: #000"><img src="{{ img }}" alt="Frame being made" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ op }}; transition: opacity 0.4s"></div>
+<div style="width: 100%"><div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; color: #c9ced4"><span>{{ phaseLine }}</span><span>{{ pct }}</span></div><div aria-hidden="true" style="height: 4px; border-radius: 2px; background: #3a3c40"><div style="height: 4px; border-radius: 2px; width: {{ pct }}; background: #f2b84b; transition: width 0.4s"></div></div></div>
+<p aria-live="polite" style="margin: 0; width: 100%; font-size: 15px; line-height: 1.5; color: #ffffff">{{ line }}</p>
+<sc-if value="{{ canUndo }}" hint-placeholder-val="{{ false }}"><div style="width: 100%; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #2c2e31"><p style="margin: 0; flex: 1; font-size: 14px; line-height: 1.4; color: #e8eaed">I moved Follow up so the like button stops covering it.</p><button type="button" onClick="{{ undoFix }}" style="flex: none; height: 44px; padding: 0 12px; border: 1px solid #5b5e63; border-radius: 10px; background: transparent; color: #ffffff; font-size: 14px; font-weight: 600">Undo</button></div></sc-if>
+<sc-if value="{{ undone }}" hint-placeholder-val="{{ false }}"><div style="width: 100%; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #fdf3e4"><p style="margin: 0; flex: 1; font-size: 14px; line-height: 1.4; color: #0b1b2b">Follow is back where you had it. The check fails, so this video stays out of the hand-over.</p><button type="button" onClick="{{ redoFix }}" style="flex: none; height: 44px; padding: 0 12px; border: 1px solid #e3e8ed; border-radius: 10px; background: #ffffff; color: #0b1b2b; font-size: 14px; font-weight: 600">Use the fix</button></div></sc-if>
+<sc-if value="{{ stopped }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; width: 100%; font-size: 14px; line-height: 1.5; color: #c9ced4">Nothing was handed over. Your plan and look are kept.</p></sc-if>
+</div>
+<div style="flex: none; padding: 14px 20px 40px; display: flex; gap: 10px">
+<sc-if value="{{ busy }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ togglePause }}" style="flex: 1; height: 52px; border: 1px solid #5b5e63; border-radius: 12px; background: transparent; color: #ffffff; font-size: 15px; font-weight: 500">{{ pauseLabel }}</button><button type="button" onClick="{{ stop }}" style="flex: 1; height: 52px; border: 1px solid #5b5e63; border-radius: 12px; background: transparent; color: #ff9b91; font-size: 15px; font-weight: 600">Stop</button></sc-if>
+<sc-if value="{{ stopped }}" hint-placeholder-val="{{ false }}"><a href="Plan.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid #5b5e63; border-radius: 12px; color: #ffffff; font-size: 15px; font-weight: 500; text-decoration: none">Back to the plan</a></sc-if>
+<sc-if value="{{ ended }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ replay }}" style="width: 120px; height: 52px; border: 1px solid #5b5e63; border-radius: 12px; background: transparent; color: #ffffff; font-size: 15px; font-weight: 500">{{ replayLabel }}</button></sc-if>
+<sc-if value="{{ allPassed }}" hint-placeholder-val="{{ false }}"><a href="Ready.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 12px; background: #ffffff; color: #0b1b2b; font-size: 16px; font-weight: 600; text-decoration: none">See your video</a></sc-if>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #ffffff"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { t: 0, paused: false, stopped: false, undone: false };
+}
+componentDidMount() { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.setState({ paused: true }); this.start(); }
+componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
+start() {
+if (this.timer) clearInterval(this.timer);
+this.timer = setInterval(() => { if (this.state.t >= 12) { clearInterval(this.timer); this.timer = null; return; } if (this.state.paused || this.state.stopped) return; this.setState({ t: this.state.t + 1 }); }, 650);
+}
+renderVals() {
+const imgs = ["/_blob/5f1e342b202c2581fdf525f878b8acac", "/_blob/002b7e59c215f4367eaad4212b4bb2d7", "/_blob/f909f5fe4499844bdc2bd41c1a552924", "/_blob/345f2b54831818307df681e7994536b2", "/_blob/9ea2d4be3c987c52be5deb51f9bc2855", "/_blob/f5e0a584c7aa18d87b5c90b0f0d08b96", "/_blob/0d44ca5a0e5b5714a8ba3fbe029bf9fd"];
+const lines = ["Recording the voice for 7 lines", "Placing your photos", "Moving each picture the way the plan says", "Adding calm piano under the voice", "Running six checks", "Follow sat under the like button, so I moved it up", "All six checks passed"];
+const ph = ["Voice", "Picture", "Sound", "Check"];
+const st = this.state, t = st.t, done = t >= 12, stopped = st.stopped && !done, undone = done && st.undone;
+const li = Math.min(6, Math.floor(t / 2));
+const p = Math.min(3, Math.floor(t / 3));
+return {
+  done, busy: !done && !stopped, stopped, ended: done || stopped, allPassed: done && !undone, canUndo: done && !undone, undone,
+  pct: Math.min(100, Math.round(t / 12 * 100)) + '%',
+  img: imgs[Math.min(6, Math.floor(t / 2))], op: t < 2 ? 0.35 : 1,
+  line: stopped ? 'Stopped.' : undone ? 'One check is failing.' : st.paused ? 'Paused. You can leave, I will tell you when it is ready.' : lines[li],
+  phaseLine: stopped ? 'Stopped' : done ? 'Finished' : 'Step ' + (p + 1) + ' of 4 · ' + ph[p],
+  pauseLabel: st.paused ? 'Resume' : 'Pause', replayLabel: stopped ? 'Start again' : 'Replay',
+  togglePause: () => this.setState({ paused: !st.paused }),
+  stop: () => this.setState({ stopped: true, paused: false }),
+  undoFix: () => this.setState({ undone: true }), redoFix: () => this.setState({ undone: false }),
+  replay: () => { this.setState({ t: 0, paused: false, stopped: false, undone: false }); this.start(); }
+};
+}
+}
+</script>
+</body>
+</html>

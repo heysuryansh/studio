@@ -1,0 +1,190 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ACCENTS, CAPTIONS, LOOKS, SHAPES, coverJpeg, drawFrame, exportVideo, loadFonts, runChecks, srt, total } from './render.js';
+import { SAMPLE, creditsText, durFor, loadImage, planFromScript, planWithAI, postText, scene, searchFree } from './plan.js';
+import './maker.css';
+
+const STEPS = ['Brief', 'Plan', 'Look', 'Make'];
+const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+const text = s => new Blob([s], { type: 'text/plain' });
+
+function Preview({ plan, media, paused }) {
+  const ref = useRef(null);
+  const [W, H] = SHAPES[plan.shape];
+  useEffect(() => {
+    const ctx = ref.current.getContext('2d'); let raf, t0 = performance.now(), live = true;
+    const dur = total(plan);
+    const tick = now => { if (!live) return; if (dur > 0) drawFrame(ctx, plan, media, paused ? Math.min(1.2, dur - 0.05) : ((now - t0) / 1000) % dur); if (!paused) raf = requestAnimationFrame(tick); };
+    loadFonts().then(() => { raf = requestAnimationFrame(tick); });
+    return () => { live = false; cancelAnimationFrame(raf); };
+  }, [plan, media, paused]);
+  return <div className={'mk-preview s' + plan.shape.replace(':', 'x')}><canvas ref={ref} width={W} height={H} aria-label="Live preview of your video" /></div>;
+}
+
+export default function Maker() {
+  const [step, setStep] = useState(0);
+  const [title, setTitle] = useState(SAMPLE.title);
+  const [script, setScript] = useState(SAMPLE.script);
+  const [handle, setHandle] = useState('');
+  const [shape, setShape] = useState('9:16');
+  const [caption, setCaption] = useState('Karaoke');
+  const [look, setLook] = useState('Cinematic');
+  const [accent, setAccent] = useState(ACCENTS[0]);
+  const [scenes, setScenes] = useState([]);
+  const [media, setMedia] = useState({});
+  const [credits, setCredits] = useState({});
+  const [key, setKey] = useState('');
+  const [model, setModel] = useState('claude-haiku-5-5');
+  const [busy, setBusy] = useState('');
+  const [note, setNote] = useState('');
+  const [pick, setPick] = useState(null); // { sceneId, q, results, loading, error }
+  const [progress, setProgress] = useState(null);
+  const [result, setResult] = useState(null);
+  const abort = useRef(null);
+  const up = useRef(null);
+
+  const plan = useMemo(() => ({ title, handle, shape, caption, look, accent, scenes }), [title, handle, shape, caption, look, accent, scenes]);
+  const checks = useMemo(() => (scenes.length ? runChecks(plan, media, credits) : []), [plan, media, credits]);
+  const patch = (id, p) => { setResult(null); setScenes(ss => ss.map(s => (s.id === id ? { ...s, ...p } : s))); };
+
+  async function makePlan(ai) {
+    setNote(''); setResult(null);
+    if (!script.trim()) { setNote('Write a line or two first.'); return; }
+    try {
+      setBusy(ai ? 'Asking the AI for a plan…' : '');
+      const next = ai ? await planWithAI(key.trim(), model.trim(), title, script) : planFromScript(title, script);
+      if (!next.length) { setNote('Write a line or two first.'); return; }
+      setScenes(next); setStep(1);
+    } catch (e) { setNote((e.message || 'That did not work.') + ' You can still plan without AI.'); }
+    finally { setBusy(''); }
+  }
+
+  async function addPicture(sceneId, id, img, credit) {
+    setMedia(m => ({ ...m, [id]: img })); if (credit) setCredits(c => ({ ...c, [id]: credit }));
+    patch(sceneId, { media: id }); setPick(null);
+  }
+  async function onUpload(e) {
+    const files = [...e.target.files].filter(f => f.type.startsWith('image/')); e.target.value = '';
+    const target = up.current; let i = scenes.findIndex(s => s.id === target);
+    for (const f of files) {
+      try { const img = await loadImage(URL.createObjectURL(f)); const id = 'u' + Date.now() + Math.random().toString(36).slice(2, 6); const sc = scenes[i++]; if (!sc) break; await addPicture(sc.id, id, img); }
+      catch (err) { setNote(err.message); }
+    }
+  }
+  async function search(sceneId, q) {
+    setPick({ sceneId, q, results: [], loading: true });
+    try { const results = await searchFree(q); setPick({ sceneId, q, results, loading: false, error: results.length ? '' : 'No free pictures found for that. Try other words.' }); }
+    catch (e) { setPick({ sceneId, q, results: [], loading: false, error: e.message }); }
+  }
+  async function choose(r) {
+    try { await addPicture(pick.sceneId, r.id, await loadImage(r.url, true), r.credit); } catch (e) { setPick(p => ({ ...p, error: e.message })); }
+  }
+
+  async function make() {
+    setNote(''); setResult(null); setProgress(0);
+    abort.current = new AbortController();
+    try {
+      const { blob, ext } = await exportVideo(plan, media, setProgress, abort.current.signal);
+      const cover = await coverJpeg(plan, media);
+      setResult({ blob, ext, cover, url: URL.createObjectURL(blob), size: blob.size });
+    } catch (e) { if (e.name !== 'AbortError') setNote(e.message || 'The video could not be made in this browser.'); }
+    finally { setProgress(null); }
+  }
+
+  const slug = (title || 'reel').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'reel';
+  const secs = total(plan);
+
+  return (
+    <div className="mk">
+      <header className="mk-bar">
+        <a href="#/" className="mk-back">← Studio</a>
+        <ol className="mk-steps">{STEPS.map((s, i) => <li key={s} className={i === step ? 'on' : i < step ? 'done' : ''}><button disabled={i > 0 && !scenes.length} onClick={() => setStep(i)}><span>{i + 1}</span>{s}</button></li>)}</ol>
+        <span className="mk-local">Made on your device. Nothing is uploaded.</span>
+      </header>
+
+      <main className="mk-main">
+        <section className="mk-work">
+          {step === 0 && <>
+            <h1>What is the video about?</h1>
+            <p className="mk-sub">Write the words you want on screen. Each sentence becomes a scene.</p>
+            <label>Title <input value={title} onChange={e => setTitle(e.target.value)} maxLength={60} placeholder="Shown on the first scene" /></label>
+            <label>Script <textarea rows={7} value={script} onChange={e => setScript(e.target.value)} maxLength={1500} /></label>
+            <div className="mk-row">
+              <label>Your handle (optional) <input value={handle} onChange={e => setHandle(e.target.value.replace(/\s/g, ''))} maxLength={30} placeholder="yourname" /></label>
+              <div className="mk-field"><span>Shape</span><div className="mk-seg">{Object.keys(SHAPES).map(s => <button key={s} className={s === shape ? 'on' : ''} onClick={() => { setShape(s); setResult(null); }}>{s}</button>)}</div></div>
+            </div>
+            <div className="mk-actions"><button className="mk-primary" onClick={() => makePlan(false)}>Plan my video</button></div>
+            <details className="mk-ai">
+              <summary>Have an Anthropic key? Let AI write the plan</summary>
+              <p>Your key goes straight from this browser to Anthropic and is forgotten when you close the tab. You pay Anthropic for the request. This path has not been tested by the author with a live key.</p>
+              <div className="mk-row">
+                <label>API key <input type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} placeholder="sk-ant-…" /></label>
+                <label>Model <input value={model} onChange={e => setModel(e.target.value)} /></label>
+              </div>
+              <button className="mk-ghost" disabled={!key.trim() || !!busy} onClick={() => makePlan(true)}>{busy || 'Plan with AI'}</button>
+            </details>
+          </>}
+
+          {step === 1 && <>
+            <h1>Here is the plan</h1>
+            <p className="mk-sub">{scenes.length} scenes, {secs.toFixed(1)} seconds. Edit any line, set how long it stays, and give it a picture.</p>
+            <input ref={el => (up.el = el)} type="file" accept="image/*" multiple hidden onChange={onUpload} />
+            <ol className="mk-scenes">{scenes.map((s, i) => (
+              <li key={s.id}>
+                <div className="mk-thumb" style={media[s.media] ? { backgroundImage: `url(${media[s.media].src})` } : null}><b>{i + 1}</b></div>
+                <div className="mk-sbody">
+                  <textarea rows={2} value={s.text} aria-label={`Scene ${i + 1} words`} onChange={e => patch(s.id, { text: e.target.value })} onBlur={e => patch(s.id, { dur: Math.max(s.dur, durFor(e.target.value)) })} />
+                  <div className="mk-srow">
+                    <label className="mk-dur">Seconds <input type="number" min="1" max="8" step="0.1" value={s.dur} onChange={e => patch(s.id, { dur: Math.max(1, Math.min(8, +e.target.value || 1)) })} /></label>
+                    <button className="mk-link" onClick={() => { up.current = s.id; up.el.click(); }}>Use my picture</button>
+                    <button className="mk-link" onClick={() => search(s.id, s.search || s.text.split(/\s+/).filter(w => w.length > 3).slice(0, 3).join(' '))}>Find a free one</button>
+                    {credits[s.media] && <span className="mk-credit">{credits[s.media].words}</span>}
+                    <button className="mk-link mk-del" disabled={scenes.length < 2} onClick={() => setScenes(ss => ss.filter(x => x.id !== s.id))}>Remove</button>
+                  </div>
+                  {pick?.sceneId === s.id && <div className="mk-pick">
+                    <form onSubmit={e => { e.preventDefault(); search(s.id, pick.q); }}><input value={pick.q} onChange={e => setPick({ ...pick, q: e.target.value })} aria-label="Search free pictures" /><button className="mk-ghost">Search</button><button type="button" className="mk-link" onClick={() => setPick(null)}>Close</button></form>
+                    {pick.loading && <p>Searching Wikimedia Commons…</p>}
+                    {pick.error && <p className="mk-warn">{pick.error}</p>}
+                    <div className="mk-grid">{pick.results.map(r => <button key={r.id} onClick={() => choose(r)} title={`${r.credit.title} by ${r.credit.author}`}><img src={r.url} alt={r.credit.title} loading="lazy" /><span>{r.credit.words}</span></button>)}</div>
+                  </div>}
+                </div>
+              </li>))}
+            </ol>
+            <div className="mk-actions"><button className="mk-ghost" onClick={() => setScenes(ss => [...ss, scene('New line', ss.length)])}>Add a scene</button><button className="mk-primary" onClick={() => setStep(2)}>Choose the look</button></div>
+          </>}
+
+          {step === 2 && <>
+            <h1>Choose the look</h1>
+            <p className="mk-sub">The preview updates as you choose.</p>
+            <div className="mk-field"><span>Captions</span><div className="mk-chips">{CAPTIONS.map(c => <button key={c} className={c === caption ? 'on' : ''} onClick={() => { setCaption(c); setResult(null); }}>{c}</button>)}</div></div>
+            <div className="mk-field"><span>Colour grade</span><div className="mk-chips">{Object.keys(LOOKS).map(c => <button key={c} className={c === look ? 'on' : ''} onClick={() => { setLook(c); setResult(null); }}>{c}</button>)}</div></div>
+            <div className="mk-field"><span>Accent</span><div className="mk-swatches">{ACCENTS.map(c => <button key={c} aria-label={`Accent ${c}`} className={c === accent ? 'on' : ''} style={{ background: c }} onClick={() => { setAccent(c); setResult(null); }} />)}</div></div>
+            <div className="mk-actions"><button className="mk-primary" onClick={() => setStep(3)}>Check and make</button></div>
+          </>}
+
+          {step === 3 && <>
+            <h1>{result ? 'Your video is ready' : 'Check, then make'}</h1>
+            <p className="mk-sub">{result ? `${secs.toFixed(1)} seconds, ${SHAPES[shape].join(' × ')}, ${(result.size / 1048576).toFixed(1)} MB, ${result.ext.toUpperCase()}.` : 'These are measured on your plan, not assumed.'}</p>
+            <ul className="mk-checks">{checks.map(c => <li key={c.name} className={c.ok ? 'ok' : 'no'}><i aria-hidden="true">{c.ok ? '✓' : '!'}</i><div><b>{c.name}</b>{c.note && <span>{c.note}</span>}</div></li>)}</ul>
+            {progress !== null && <div className="mk-progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin="0" aria-valuemax="100"><div style={{ width: progress * 100 + '%' }} /><span>Making your video… {Math.round(progress * 100)}%</span><button className="mk-link" onClick={() => abort.current?.abort()}>Stop</button></div>}
+            {!result && progress === null && <div className="mk-actions"><button className="mk-primary" onClick={make}>Make the video</button></div>}
+            {result && <div className="mk-deliver">
+              <button className="mk-primary" onClick={() => save(result.blob, `${slug}.${result.ext}`)}>Download video</button>
+              <button className="mk-ghost" onClick={() => save(result.cover, `${slug}-cover.jpg`)}>Cover image</button>
+              <button className="mk-ghost" onClick={() => save(text(srt(plan)), `${slug}-captions.srt`)}>Captions file</button>
+              <button className="mk-ghost" onClick={() => save(text(postText(plan)), `${slug}-post.txt`)}>Post text</button>
+              <button className="mk-ghost" onClick={() => save(text(creditsText(plan, credits)), `${slug}-credits.txt`)}>Credits</button>
+            </div>}
+            {result && <p className="mk-fine">No voice or music is added. Add sound in the app you post from.</p>}
+          </>}
+          {note && <p className="mk-warn" role="alert">{note}</p>}
+        </section>
+
+        <aside className="mk-side">
+          {result && step === 3 ? <div className={'mk-preview s' + shape.replace(':', 'x')}><video src={result.url} controls loop playsInline /></div>
+            : scenes.length ? <Preview plan={plan} media={media} paused={progress !== null} />
+            : <div className={'mk-preview empty s' + shape.replace(':', 'x')}><p>Your preview appears here</p></div>}
+        </aside>
+      </main>
+    </div>
+  );
+}

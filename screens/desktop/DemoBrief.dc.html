@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desktop · Demo brief</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1556d4}a:hover{color:#0b1b2b}
+button{font-family:inherit;cursor:pointer}
+
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0b1b2b; background: #f5f7f9; min-height: 980px; width: 100%; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid #e3e8ed; background: #ffffff">
+<div style="display: flex; align-items: center; gap: 10px"><a href="Brief.dc.html" aria-label="Studio, start a new video" style="display: flex; align-items: center; gap: 10px; color: #0b1b2b; text-decoration: none"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 7px; background: #0b1b2b; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#fff" stroke-width="1.5"/><path d="M6.6 5.6v4.8L10.4 8z" fill="#fff"/></svg></span><span style="font-size: 15px; font-weight: 600">Studio</span></a><span style="color: #c4ccd4">/</span><span style="font-size: 14px; font-weight: 500">Create a task</span><span style="font-size: 11px; font-weight: 500; color: #5e6f80; background: #f5f7f9; padding: 3px 8px; border-radius: 6px">Product demo · 16:9</span></div>
+<ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><li aria-current="step" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #0b1b2b"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 7px; background: #e8effc; display: inline-flex; align-items: center; justify-content: center; flex: none"><span style="width: 6px; height: 6px; border-radius: 3px; background: #1556d4"></span></span>Brief</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Sign in</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Plan</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Make</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Deliver</li></ol>
+<div style="display: flex; align-items: center; gap: 12px"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid #e3e8ed; border-radius: 8px; background: #ffffff; font-size: 13px; font-weight: 500; color: #0b1b2b">Share</button><span aria-label="Suryansh Srivastava" role="img" style="width: 30px; height: 30px; border-radius: 15px; background: #d6e2f0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600">SS</span></div>
+</header>
+<main style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 56px; max-width: 1120px; width: 100%; margin: 0 auto; padding: 48px 40px; box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 26px">
+<div><a href="Brief.dc.html" style="font-size: 13px; font-weight: 500; text-decoration: none">← All video types</a>
+<h1 style="margin: 12px 0 8px; font-size: 32px; font-weight: 600; letter-spacing: -0.01em">Record my product</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3d4f60">Point me at the running app and say what to show. One recording becomes the video, a help article, a deck, a GIF and a thumbnail.</p></div>
+<div><label for="durl" style="display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #5e6f80">Link to the running app</label>
+<input id="durl" type="url" value="https://app.harbor.test/tasks" style="width: 100%; box-sizing: border-box; height: 48px; border: 1px solid #e3e8ed; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 15px; color: #0b1b2b; background: #ffffff">
+<p style="margin: 8px 0 0; font-size: 13px; color: #5e6f80">A test or staging link. I never start, restart or change your app.</p></div>
+<div><label for="dflow" style="display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #5e6f80">What should the demo show?</label>
+<textarea id="dflow" rows="3" style="width: 100%; box-sizing: border-box; border: 1px solid #e3e8ed; border-radius: 10px; padding: 14px; font: inherit; font-size: 15px; line-height: 1.5; color: #0b1b2b; background: #ffffff; resize: none">Create a task with a title, an owner and a due date. Show what happens if the title is empty.</textarea></div>
+<div style="display: flex; gap: 40px; flex-wrap: wrap">
+<div><p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #5e6f80">Shape</p><div role="radiogroup" aria-label="Shape" style="display: flex; gap: 8px">
+<sc-for list="{{ shapes }}" as="s" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ s.p }}" onClick="{{ s.pick }}" style="height: 44px; padding: 0 16px; border: {{ s.bd }}; border-radius: 10px; background: #ffffff; color: #0b1b2b; font-size: 14px; font-weight: 500">{{ s.n }}</button></sc-for></div></div>
+<div><p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #5e6f80">Look</p><div role="radiogroup" aria-label="Look" style="display: flex; gap: 8px">
+<sc-for list="{{ looks }}" as="l" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ l.p }}" onClick="{{ l.pick }}" style="height: 44px; padding: 0 16px; border: {{ l.bd }}; border-radius: 10px; background: #ffffff; color: #0b1b2b; font-size: 14px; font-weight: 500">{{ l.n }}</button></sc-for></div>
+<p style="margin: 8px 0 0; font-size: 13px; color: #5e6f80">{{ lookNote }}</p></div></div>
+<div><p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #5e6f80">From the same recording</p><div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{ extras }}" as="x" hint-placeholder-count="5"><button type="button" aria-pressed="{{ x.p }}" onClick="{{ x.tog }}" style="height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: {{ x.bd }}; border-radius: 20px; background: {{ x.bg }}; color: #0b1b2b; font-size: 13px; font-weight: 500"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; background: {{ x.box }}; color: #fff; font-size: 10px; line-height: 14px; text-align: center">{{ x.mark }}</span>{{ x.n }}</button></sc-for></div></div>
+<div style="display: flex; gap: 12px; align-items: center; padding-top: 8px"><a href="DemoSignin.dc.html" style="height: 48px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: #1556d4; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border: 0">Open Harbor to sign in</a><span style="font-size: 13px; color: #5e6f80">Nothing is recorded until you approve the shot list.</span></div>
+</div>
+<aside style="background: #ffffff; border: 1px solid #e3e8ed; border-radius: 16px; padding: 24px; align-self: start">
+<h2 style="margin: 0 0 6px; font-size: 15px; font-weight: 600">How a product demo is made</h2>
+<ol style="list-style: none; margin: 0; padding: 0"><li style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #e3e8ed"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #e8effc; color: #1556d4; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">1</span><span style="font-size: 14px; line-height: 1.5; color: #3d4f60"><b style="font-weight: 600; color: #0b1b2b">You sign in yourself</b> in a separate browser with an empty profile. I never type passwords.</span></li><li style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #e3e8ed"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #e8effc; color: #1556d4; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">2</span><span style="font-size: 14px; line-height: 1.5; color: #3d4f60"><b style="font-weight: 600; color: #0b1b2b">I read the live page</b> and write a shot list with every step and what it covers.</span></li><li style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #e3e8ed"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #e8effc; color: #1556d4; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">3</span><span style="font-size: 14px; line-height: 1.5; color: #3d4f60"><b style="font-weight: 600; color: #0b1b2b">You pick a caption style</b> by eye, drawn over your own screen.</span></li><li style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #e3e8ed"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #e8effc; color: #1556d4; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">4</span><span style="font-size: 14px; line-height: 1.5; color: #3d4f60"><b style="font-weight: 600; color: #0b1b2b">I record, edit and check it</b> and refuse to hand over a clip that fails a check.</span></li></ol>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { shape: 0, look: 0, ex: [true, true, true, true, false] };
+}
+renderVals() {
+const S = ['Wide 16:9', 'Square 1:1', 'Vertical 9:16'], L = ['Plain', 'Launch'], X = ['Help article', 'Slide deck', 'GIF', 'Thumbnail', 'Other languages'];
+const on = '1.5px solid #1556d4', off = '1px solid #e3e8ed';
+return {
+  shapes: S.map((n, i) => ({ n, p: this.state.shape === i ? 'true' : 'false', bd: this.state.shape === i ? on : off, pick: () => this.setState({ shape: i }) })),
+  looks: L.map((n, i) => ({ n, p: this.state.look === i ? 'true' : 'false', bd: this.state.look === i ? on : off, pick: () => this.setState({ look: i }) })),
+  lookNote: this.state.look === 0 ? 'Shows the screen as it is.' : 'A launch film: soft motion, blur dissolves in place of cuts.',
+  extras: X.map((n, i) => { const v = this.state.ex[i]; return { n, p: v ? 'true' : 'false', bd: v ? on : off, bg: v ? '#e8effc' : '#ffffff', box: v ? '#1556d4' : '#e3e8ed', mark: v ? '✓' : '', tog: () => { const ex = this.state.ex.slice(); ex[i] = !ex[i]; this.setState({ ex }); } }; })
+};
+}
+}
+</script>
+</body>
+</html>

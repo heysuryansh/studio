@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desktop · Writing the plan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1556d4}a:hover{color:#0b1b2b}
+button{font-family:inherit;cursor:pointer}
+
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0b1b2b; background: #f5f7f9; min-height: 900px; width: 100%; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid #e3e8ed; background: #ffffff">
+<div style="display: flex; align-items: center; gap: 10px"><a href="Brief.dc.html" aria-label="Studio, start a new video" style="display: flex; align-items: center; gap: 10px; color: #0b1b2b; text-decoration: none"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 7px; background: #0b1b2b; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#fff" stroke-width="1.5"/><path d="M6.6 5.6v4.8L10.4 8z" fill="#fff"/></svg></span><span style="font-size: 15px; font-weight: 600">Studio</span></a><span style="color: #c4ccd4">/</span><span style="font-size: 14px; font-weight: 500">See more stars</span><span style="font-size: 11px; font-weight: 500; color: #5e6f80; background: #f5f7f9; padding: 3px 8px; border-radius: 6px">Reel · 9:16</span></div>
+<ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #0b1b2b"><a href="Brief.dc.html" style="display: flex; align-items: center; gap: 8px; color: #0b1b2b; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style="flex: none"><circle cx="8" cy="8" r="8" fill="#0b1b2b"/><path d="M4.6 8.2l2.2 2.2 4.6-4.8" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Brief</a></li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li aria-current="step" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #0b1b2b"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 7px; background: #e8effc; display: inline-flex; align-items: center; justify-content: center; flex: none"><span style="width: 6px; height: 6px; border-radius: 3px; background: #1556d4"></span></span>Plan</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Look</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Make</li><li aria-hidden="true" style="width: 24px; height: 1px; background: #e3e8ed"></li><li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5e6f80"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #e3e8ed; flex: none"></span>Deliver</li></ol>
+<div style="display: flex; align-items: center; gap: 12px"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid #e3e8ed; border-radius: 8px; background: #ffffff; font-size: 13px; font-weight: 500; color: #0b1b2b">Share</button><span aria-label="Suryansh Srivastava" role="img" style="width: 30px; height: 30px; border-radius: 15px; background: #d6e2f0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600">SS</span></div>
+</header>
+
+<div style="flex: 1; display: grid; grid-template-columns: 320px minmax(0, 1fr) 340px">
+<aside aria-label="Conversation" style="background: #ffffff; border-right: 1px solid #e3e8ed; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="align-self: flex-end; max-width: 250px; background: #f5f7f9; border-radius: 12px 12px 4px 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5">A 30 second reel: 3 steps to see more stars. Vertical, my night photos, end with follow.</div>
+<div style="display: flex; gap: 10px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" style="flex: none"><circle cx="11" cy="11" r="11" fill="#1556d4"/><circle cx="11" cy="11" r="4.5" stroke="#fff" stroke-width="1.6" fill="none"/></svg><p style="margin: 0; font-size: 14px; line-height: 1.55">{{ agentLine }}</p></div>
+</aside>
+<main aria-live="polite" style="padding: 32px 40px 80px; min-width: 0">
+<p style="margin: 0 0 6px; font-size: 13px; font-weight: 500; color: #1556d4">Writing the plan</p>
+<h1 style="margin: 0 0 20px; font-size: 26px; font-weight: 600">{{ heading }}</h1>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ shown }}" as="s" hint-placeholder-count="3">
+<li style="display: flex; gap: 16px; padding: 14px 16px; background: #ffffff; border: 1px solid #e3e8ed; border-radius: 12px">
+<span style="width: 22px; font-size: 13px; font-weight: 600; color: #5e6f80; padding-top: 2px">{{ s.n }}</span>
+<img src="{{ s.src }}" alt="" style="width: 54px; height: 96px; object-fit: cover; border-radius: 8px; flex: none">
+<div style="flex: 1; min-width: 0"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-size: 15px; font-weight: 600">{{ s.title }}</span><span style="font-size: 13px; color: #5e6f80">{{ s.dur }}</span></div><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #3d4f60">{{ s.narr }}</p></div>
+</li>
+</sc-for>
+<sc-for list="{{ ghosts }}" as="g" hint-placeholder-count="4">
+<li aria-hidden="true" style="display: flex; gap: 16px; padding: 14px 16px; border: 1px dashed #e3e8ed; border-radius: 12px">
+<span style="width: 22px"></span><span style="width: 54px; height: 96px; border-radius: 8px; background: #e9edf1"></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 4px"><span style="width: 45%; height: 12px; border-radius: 6px; background: #e9edf1"></span><span style="width: 75%; height: 10px; border-radius: 5px; background: #eef1f4"></span></span>
+</li>
+</sc-for>
+</ol>
+</main>
+<aside aria-label="Progress" style="background: #ffffff; border-left: 1px solid #e3e8ed; padding: 28px 24px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600">What I'm doing</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="5">
+<li style="display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid #e3e8ed; font-size: 14px; color: {{ st.color }}">
+<sc-if value="{{ st.done }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" style="flex: none"><circle cx="8" cy="8" r="8" fill="#168052"/><path d="M4.6 8.2l2.2 2.2 4.6-4.8" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+<sc-if value="{{ st.run }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; border: 2px solid #e8effc; border-top-color: #1556d4; box-sizing: border-box; flex: none"></span></sc-if>
+<sc-if value="{{ st.wait }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; border: 1.5px solid #e3e8ed; box-sizing: border-box; flex: none"></span></sc-if>
+{{ st.label }}</li>
+</sc-for>
+</ul>
+<div style="margin-top: auto; padding-top: 24px">
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<a href="Plan.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 10px; background: #1556d4; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none">Open the plan</a>
+</sc-if>
+<sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5e6f80">Nothing is made yet. You read the plan first.</p>
+</sc-if>
+<button type="button" onClick="{{ replay }}" style="margin-top: 10px; width: 100%; height: 40px; border: 0; background: transparent; color: #3d4f60; font-size: 13px">Replay</button>
+</div>
+</aside>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { t: 0 };
+}
+componentDidMount() { this.start(); }
+componentWillUnmount() { clearInterval(this.timer); }
+start() {
+clearInterval(this.timer);
+this.setState({ t: 0 });
+this.timer = setInterval(() => {
+  if (this.state.t >= 11) { clearInterval(this.timer); return; }
+  this.setState({ t: this.state.t + 1 });
+}, 550);
+}
+renderVals() {
+const scenes = [{"n": "01", "title": "3 steps to see more stars", "narr": "\u201cThree steps to see more stars tonight.\u201d", "src": "/_blob/5f1e342b202c2581fdf525f878b8acac", "dur": "3.1 s"}, {"n": "02", "title": "Leave the city lights", "narr": "\u201cFirst, get away from the city lights.\u201d", "src": "/_blob/002b7e59c215f4367eaad4212b4bb2d7", "dur": "3.4 s"}, {"n": "03", "title": "Give your eyes 20 minutes", "narr": "\u201cSecond, give your eyes twenty minutes in the dark.\u201d", "src": "/_blob/f909f5fe4499844bdc2bd41c1a552924", "dur": "4.0 s"}, {"n": "04", "title": "Find the Milky Way", "narr": "\u201cThird, look for the pale band of the Milky Way.\u201d", "src": "/_blob/345f2b54831818307df681e7994536b2", "dur": "3.9 s"}, {"n": "05", "title": "Lofoten, Norway", "narr": "\u201cThis is Lofoten, in Norway, far from any big city.\u201d", "src": "/_blob/9ea2d4be3c987c52be5deb51f9bc2855", "dur": "5.8 s"}, {"n": "06", "title": "Two skies worth the trip", "narr": "\u201cTwo skies worth the trip: the aurora, and the Milky Way.\u201d", "src": "/_blob/f5e0a584c7aa18d87b5c90b0f0d08b96", "dur": "5.2 s"}, {"n": "07", "title": "Save this for your next clear night", "narr": "\u201cSave this for your next clear night.\u201d", "src": "/_blob/0d44ca5a0e5b5714a8ba3fbe029bf9fd", "dur": "4.4 s"}];
+const labels = ["Read your brief", "Look at your 5 photos", "Split it into scenes", "Time each line", "Look for gaps"];
+const t = this.state.t;
+const n = Math.max(0, Math.min(7, t - 2));
+const at = [1, 2, 9, 10, 11];
+const steps = labels.map((label, i) => {
+  const done = t >= at[i];
+  const run = !done && (i === 0 || t >= at[i - 1]);
+  return { label, done, run, wait: !done && !run, color: done || run ? '#0b1b2b' : '#5e6f80' };
+});
+const done = t >= 11;
+let agentLine = 'Reading your brief and looking at your photos.';
+if (t >= 3) agentLine = 'Splitting it into scenes, one line and one picture each.';
+if (t >= 10) agentLine = 'Checking the timing. One scene may hold a photo too long.';
+if (done) agentLine = 'The plan is ready. 7 scenes, about 30 seconds. One question for you.';
+return { shown: scenes.slice(0, n), ghosts: new Array(7 - n).fill(0).map((x, i) => ({ i })), steps, done, notDone: !done, agentLine,
+  heading: done ? '7 scenes · 29.8 s · 9:16' : 'Scene ' + Math.min(n + 1, 7) + ' of 7',
+  replay: () => this.start() };
+}
+}
+</script>
+</body>
+</html>

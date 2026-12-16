@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio, an agentic video maker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8F8F8}
+.pg{font-family:'Inter Tight',system-ui,sans-serif;color:#222;background:#F8F8F8;font-size:14px;line-height:2;font-weight:300;-webkit-font-smoothing:antialiased}
+.pg *{box-sizing:border-box}
+.wrap{max-width:1400px;margin:0 auto;padding:0 40px}
+.block{margin-top:clamp(20px,3vw,50px);margin-bottom:clamp(50px,9vw,140px)}
+.h1{margin:0;font-size:clamp(42px,-3.07042px + 9.01408vw,170px);font-weight:600;line-height:1;text-transform:uppercase;letter-spacing:-0.02em}
+.h3{margin:0;font-size:clamp(36px,15.5775px + 4.08451vw,94px);font-weight:600;line-height:1;text-transform:uppercase;letter-spacing:-0.015em}
+.h5{margin:0;font-size:clamp(26px,17.5493px + 1.69014vw,50px);font-weight:600;line-height:1.2;letter-spacing:-0.01em}
+.ct{margin:0;font-size:clamp(18px,16.5915px + 0.28169vw,22px);font-weight:600;line-height:1.3}
+.lg{font-size:clamp(18px,17.2958px + 0.140845vw,20px);line-height:1.6;font-weight:300}
+.p{margin:0 0 16px}
+.muted{color:#A7A7A7}
+.tag{display:inline-block;font-size:11px;font-weight:500;line-height:1;color:#fff;background:#222;border-radius:4px;padding:6px 8px;letter-spacing:0.02em}
+.chip{display:inline-block;font-size:12px;font-weight:500;line-height:1;color:#222;background:#E9E9E9;border-radius:4px;padding:8px 10px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;transition:background .3s ease,color .3s ease,border-color .3s ease}
+.btn-solid{background:#222;color:#fff}
+.btn-solid:hover{background:#383838}
+.btn-line{background:transparent;color:#222;border:0.5px solid #222}
+.btn-line:hover{background:#222;color:#fff}
+.btn-acc{background:#FA5D29;color:#222}
+.btn-acc:hover{opacity:.8}
+.lu{position:relative;color:#222;text-decoration:none}
+.lu::before{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:linear-gradient(to right,#222 45%,rgba(34,34,34,.3) 55%);background-size:220% 100%;background-position:100% 50%;transition:background-position .3s ease-out}
+.lu:hover::before{background-position:0% 50%}
+.nav a{color:#222;text-decoration:none;font-size:14px;font-weight:500;transition:opacity .3s ease}
+.nav a:hover{opacity:.7}
+.dot{border-top:1px dotted #A7A7A7}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:14px 0;border-bottom:1px dotted #A7A7A7}
+.kv:first-child{border-top:1px dotted #A7A7A7}
+.kv .k{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:#A7A7A7;line-height:28px}
+.img{display:block;width:100%;height:auto;border-radius:14px;overflow:hidden}
+.media{border-radius:14px;overflow:hidden;background:#E9E9E9}
+.media img{display:block;width:100%;height:auto;transition:transform .3s ease,filter .3s ease}
+.media:hover img{transform:scale(1.05);filter:brightness(80%)}
+.card{background:#fff;border-radius:8px;padding:32px;border:0.5px solid #DEDEDE}
+.dark{background:#222;color:#fff;border-radius:8px;padding:36px}
+.row{display:grid;grid-template-columns:120px 1fr 1fr;gap:48px;padding:40px 0;border-bottom:1px dotted #A7A7A7}
+.num{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.no{font-size:14px;color:#222}
+.no b{display:block;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#A7A7A7;margin-bottom:4px}
+.sw{height:120px;border-radius:8px}
+.pg :focus-visible{outline:2px solid #222;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.pg *{transition:none !important}.media:hover img{transform:none}}
+</style>
+</helmet>
+<main class="pg" style="width: 100%">
+
+<header class="wrap" style="padding-top: 28px; padding-bottom: 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<a href="#" style="font-size: 16px; font-weight: 600; color: #222; text-decoration: none; letter-spacing: -0.01em">Suryansh Srivastava</a>
+<nav class="nav" style="display: flex; gap: 28px"><a href="#work">Work</a><a href="#prototype">Prototype</a><a href="#about">About</a></nav>
+</header>
+
+<section class="wrap" style="padding-top: 72px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px"><span class="tag">Concept</span><span class="chip">Visual and interaction design</span><span class="chip">Motion</span><span class="chip">Desktop and phone</span><span class="chip">2026</span></div>
+<h1 class="h1">Studio</h1>
+<div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; margin-top: 40px; align-items: end">
+<p class="h5">One app that turns a sentence into a finished video, and shows its work at every step.</p>
+<div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="desktop/Brief.dc.html" class="btn btn-acc">Play the desktop prototype <span aria-hidden="true">→</span></a>
+<a href="mobile/Home.dc.html" class="btn btn-line">Play on phone</a>
+</div>
+<p class="muted" style="margin: 14px 0 0">23 linked screens, mock content throughout.</p>
+</div>
+</div>
+</section>
+
+<section class="wrap block">
+<img src="/_blob/3d50eed81f244d145b820e79d02c9d2e" alt="A typed brief becomes a numbered plan of seven scenes, and the agent flags one scene that holds a photo too long" class="img">
+</section>
+
+<section class="wrap block" style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px">
+<h2 class="h3">The work</h2>
+<div>
+<div class="kv"><span class="k">Role</span><span>Solo. Concept, visual system, interaction and motion</span></div>
+<div class="kv"><span class="k">Engine</span><span>Product Studio and Reel Maker, my open-source video agents</span></div>
+<div class="kv"><span class="k">Platforms</span><span>Desktop for making, phone for deciding</span></div>
+<div class="kv"><span class="k">Output</span><span>23 screens linked as a clickable prototype (13 desktop, 10 phone), a cover, 4 motion studies</span></div>
+<div class="kv"><span class="k">Status</span><span>Concept. Screens are a proposed direction; scenes, media, checks and files come from the engines' real samples</span></div>
+</div>
+</section>
+
+<section class="wrap block" style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px">
+<h2 class="h3">Two engines with no face</h2>
+<div class="lg">
+<p class="p">Product Studio records real product demos. Reel Maker builds short social reels from your photos or free media. Both already work end to end: script, voice, captions, motion, sound, and a quality check that refuses to hand over a broken video.</p>
+<p style="margin: 0">But both live inside a coding agent. You type to it, and files appear in a folder. There is nowhere to see the plan, judge a caption by eye, or learn why the agent said no. The question I set myself: what does this engine look like as a product a creator would open every day?</p>
+</div>
+</section>
+
+<section class="wrap block">
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px">
+<div class="media" style="aspect-ratio: 9 / 16"><img src="/_blob/5f1e342b202c2581fdf525f878b8acac" alt="Reel opener: 3 steps to see more stars" style="height: 100%; object-fit: cover"></div>
+<div class="media" style="aspect-ratio: 9 / 16"><img src="/_blob/002b7e59c215f4367eaad4212b4bb2d7" alt="Step one: leave the city lights, over desert dunes" style="height: 100%; object-fit: cover"></div>
+<div class="media" style="aspect-ratio: 9 / 16"><img src="/_blob/345f2b54831818307df681e7994536b2" alt="Step three: find the Milky Way, with a circle callout" style="height: 100%; object-fit: cover"></div>
+<div class="media" style="aspect-ratio: 9 / 16"><img src="/_blob/0d44ca5a0e5b5714a8ba3fbe029bf9fd" alt="End card: follow for more night skies" style="height: 100%; object-fit: cover"></div>
+<div class="media" style="aspect-ratio: 9 / 16"><img src="/_blob/0aff24f6d06b5981b2013e9db1074445" alt="Harbor sample app demo: the new task dialog" style="height: 100%; object-fit: cover"></div>
+</div>
+<p class="muted" style="margin: 20px 0 0; max-width: 760px">Real output from the engines' own samples: the See More Stars reel (public-domain and CC0 media) and the Harbor product demo, an invented app. Every scene, caption and file in this case study comes from these.</p>
+</section>
+
+<section id="work" class="wrap block">
+<div style="display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 40px">
+<h2 class="h1" style="font-size: clamp(42px, 5.38028px + 7.32394vw, 146px)">Decisions</h2>
+<p class="muted" style="margin: 0; max-width: 320px">Six choices that shape the product, and what I said no to.</p>
+</div>
+<div class="dot"></div>
+<div class="row"><span class="num">01</span><div><h3 class="ct" style="margin-bottom: 8px">The plan is the interface</h3><p style="margin: 0">The engine already thinks in numbered scenes. So the main screen is that plan: what you see, what you hear, how long, and what moves. You read it, change a line, and approve.</p></div><p class="no" style="margin: 0"><b>Said no to</b>A timeline editor, which hands back work the agent already did, and a chat-only app, where "change scene 3" points at nothing.</p></div>
+<div class="row"><span class="num">02</span><div><h3 class="ct" style="margin-bottom: 8px">Choose by eye, never by name</h3><p style="margin: 0">Product Studio has a rule: never describe a caption style in words, show it drawn over your own screen. The app makes that rule visible. Every style, look and transition is a live tile on your real frame.</p></div><p class="no" style="margin: 0"><b>Said no to</b>A dropdown of style names. "Karaoke" means nothing until you see your own words light up.</p></div>
+<div class="row"><span class="num">03</span><div><h3 class="ct" style="margin-bottom: 8px">A refusal is a feature</h3><p style="margin: 0">Both engines check a video before hand-over and refuse one that fails, for example a Follow button sitting under the Reels buttons. The app shows each check, explains a failure in one line, and shows the fix being made.</p></div><p class="no" style="margin: 0"><b>Said no to</b>A silent auto-fix. When output changes without a reason, people stop trusting what they approved.</p></div>
+<div class="row"><span class="num">04</span><div><h3 class="ct" style="margin-bottom: 8px">You sign in, the agent never does</h3><p style="margin: 0">To record a product, Product Studio opens a fresh browser and waits while you sign in yourself. It never types a password, refuses password, code and card fields, and forgets the sign-in afterwards. The app gives that hand-off its own screen, with a plain line on what the agent will and won't touch.</p></div><p class="no" style="margin: 0"><b>Said no to</b>Saving a login "to make it faster". One stored password would cost the trust the whole flow is built on.</p></div>
+<div class="row"><span class="num">05</span><div><h3 class="ct" style="margin-bottom: 8px">The phone decides, the desktop makes</h3><p style="margin: 0">Making a video takes minutes. Approving a plan takes seconds. The phone app is built for those seconds: read the scenes, approve, watch progress, share the result.</p></div><p class="no" style="margin: 0"><b>Said no to</b>A full editor squeezed onto a phone, which would be worse at both jobs.</p></div>
+<div class="row"><span class="num">06</span><div><h3 class="ct" style="margin-bottom: 8px">Blue means the agent</h3><p style="margin: 0">Inside the app, colour carries meaning, not decoration. Blue is only ever the agent acting or proposing. Ink is yours. Amber is a gap worth a look, green a passed check. Pictures sit on a neutral grey stage so colour judgement is honest.</p></div><p class="no" style="margin: 0"><b>Said no to</b>A dark, cinematic editor theme. It flatters footage and hides contrast problems in captions.</p></div>
+</section>
+
+<section class="wrap block">
+<div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; margin-bottom: 48px">
+<h2 class="h3">Record my product</h2>
+<div class="lg">
+<p class="p">The second path turns a running app into a demo video, a help article and a slide deck. You describe a workflow. The agent walks it, writes a shot list and a coverage list, and lets you pick a caption style over your own screen. Then it opens a recording browser, you sign in, and it records, edits and checks.</p>
+<p style="margin: 0">Shown here with Harbor, a made-up task app. The gate catches a zoom that left the Create press off camera, eases it from 1.8x to 1.4x, and checks again before anything is handed over.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px">
+<div class="media"><img src="/_blob/0aff24f6d06b5981b2013e9db1074445" alt="Harbor sample app: the new task dialog the demo walks through"></div>
+<div class="card" style="display: flex; flex-direction: column; justify-content: space-between">
+<div>
+<p class="ct" style="margin-bottom: 16px">Five desktop screens, four on phone</p>
+<div class="kv"><span class="k">1 Brief</span><span>Link, workflow, shape, extras</span></div>
+<div class="kv"><span class="k">2 Sign in</span><span>You sign in, the agent waits</span></div>
+<div class="kv"><span class="k">3 Plan</span><span>Live walk, shot list, captions</span></div>
+<div class="kv"><span class="k">4 Make</span><span>Voice, record, edit, check</span></div>
+<div class="kv"><span class="k">5 Deliver</span><span>Video, help article, deck</span></div>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px">
+<a href="desktop/DemoBrief.dc.html" class="btn btn-solid">Play the product demo <span aria-hidden="true">→</span></a>
+<a href="mobile/New.dc.html" class="btn btn-line">On phone</a>
+</div>
+</div>
+</div>
+<p class="muted" style="margin: 16px 0 0">On the phone, start at New video and pick Product demo. Proposed direction: the phone opens the recording browser as a sheet; today the engine opens it on your computer.</p>
+</section>
+
+<section class="wrap block">
+<div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; margin-bottom: 48px">
+<h2 class="h3">Motion</h2>
+<p class="lg" style="margin: 0">Motion explains what the agent is doing. Agent motion arrives in about a quarter of a second, eases out and never bounces. Anything the agent proposes enters gently from below, so new work reads as an offer, not an interruption.</p>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+<figure style="margin: 0"><div class="media"><img src="/_blob/0140f79ed18322d159e0a2b044c59718" alt="Eight caption styles cycle over the same desert scene, and the selection ring moves across a grid of live tiles"></div><figcaption style="padding-top: 16px"><p class="ct">Choose by eye</p><p class="muted" style="margin: 0">Eight caption styles, each drawn over your own scene as your words are spoken.</p></figcaption></figure>
+<figure style="margin: 0"><div class="media"><img src="/_blob/ec313d0e3099e03002208aa55954b0dc" alt="Checks tick one by one, one fails because the Follow button sits under the Reels buttons, the agent moves it and the check passes"></div><figcaption style="padding-top: 16px"><p class="ct">The check that says no</p><p class="muted" style="margin: 0">A failed check names the problem, the agent fixes it in view, and every shape is handed over together.</p></figcaption></figure>
+</div>
+</section>
+
+<section class="wrap block" style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center">
+<div class="media"><img src="/_blob/1b3718fc8e1fbcadc516facabc97a3e6" alt="On a phone: a plan-ready card, swiping through scenes, approving, watching progress, then the finished reel playing"></div>
+<div>
+<span class="tag">Phone</span>
+<h2 class="h3" style="margin-top: 24px">Approve on the train</h2>
+<p class="lg" style="margin: 24px 0 0">The phone shows one scene at a time, big enough to judge. Approval is one button. While the video is made, progress is told in four plain steps, and the result arrives already checked, in every shape, with captions and post text.</p>
+</div>
+</section>
+
+<section class="wrap block">
+<div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; margin-bottom: 48px">
+<h2 class="h3">Visual system</h2>
+<p class="lg" style="margin: 0">Quiet chrome, a grey stage, one colour per meaning. This page stays in one ink and one typeface so the product supplies the colour. The Raven Design System is not used here; this is personal work.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px">
+<div><div class="sw" style="background: #0b1b2b"></div><p class="ct" style="margin-top: 14px; font-size: 16px">Ink</p><p class="muted" style="margin: 0">#0B1B2B · yours</p></div>
+<div><div class="sw" style="background: #1556d4"></div><p class="ct" style="margin-top: 14px; font-size: 16px">Agent blue</p><p class="muted" style="margin: 0">#1556D4 · acting, proposing</p></div>
+<div><div class="sw" style="background: #1c1d1f"></div><p class="ct" style="margin-top: 14px; font-size: 16px">Stage</p><p class="muted" style="margin: 0">#1C1D1F · behind pictures</p></div>
+<div><div class="sw" style="background: #a35a00"></div><p class="ct" style="margin-top: 14px; font-size: 16px">Gap</p><p class="muted" style="margin: 0">#A35A00 · worth a look</p></div>
+<div><div class="sw" style="background: #168052"></div><p class="ct" style="margin-top: 14px; font-size: 16px">Passed</p><p class="muted" style="margin: 0">#168052 · checked</p></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px">
+<div class="card"><p class="k muted" style="margin: 0 0 8px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em">Type in the app</p><p class="ct" style="margin-bottom: 8px">Inter</p><p style="margin: 0">One family, tabular numbers for every duration and timecode, so columns of times line up.</p></div>
+<div class="card"><p class="muted" style="margin: 0 0 8px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em">Scale</p><p style="margin: 0">26 screen title · 22 section · 15 scene title · 14 body · 13 meta · 11 chip</p></div>
+<div class="card"><p class="muted" style="margin: 0 0 8px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em">Shape</p><p style="margin: 0">12 px corners on cards, 8 on controls, 6 on thumbnails. Shadows only on things that float above the plan.</p></div>
+</div>
+</section>
+
+<section id="prototype" class="wrap block">
+<h2 class="h3" style="margin-bottom: 40px">Prototype</h2>
+<div class="kv"><span class="k">Reel · desktop</span><span style="display: flex; justify-content: space-between; gap: 24px"><span>8 screens, brief to hand-over</span><a href="desktop/Brief.dc.html" class="lu">Play</a></span></div>
+<div class="kv"><span class="k">Reel · phone</span><span style="display: flex; justify-content: space-between; gap: 24px"><span>6 screens, home to share</span><a href="mobile/Home.dc.html" class="lu">Play</a></span></div>
+<div class="kv"><span class="k">Demo · desktop</span><span style="display: flex; justify-content: space-between; gap: 24px"><span>5 screens, brief to help article and deck</span><a href="desktop/DemoBrief.dc.html" class="lu">Play</a></span></div>
+<div class="kv"><span class="k">Demo · phone</span><span style="display: flex; justify-content: space-between; gap: 24px"><span>4 screens, from New video with Product demo picked</span><a href="mobile/New.dc.html" class="lu">Play</a></span></div>
+</section>
+
+<section id="about" class="wrap block" style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px">
+<h2 class="h3">What I would test next</h2>
+<div>
+<div class="kv" style="grid-template-columns: 1fr"><p style="margin: 0"><span style="font-weight: 600">Does reading a plan beat watching a draft?</span> I bet that people approve faster from numbered scenes. The engine makes drafts in seconds, so the honest test is plan first against draft first.</p></div>
+<div class="kv" style="grid-template-columns: 1fr"><p style="margin: 0"><span style="font-weight: 600">How much of the agent's reasoning helps?</span> One line per gap feels right. More may read as the app arguing with you.</p></div>
+<div class="kv" style="grid-template-columns: 1fr"><p style="margin: 0"><span style="font-weight: 600">Do people trust a browser they sign in to for the agent?</span> The sign-in screen says what the agent will and won't touch. I would watch where people pause on it.</p></div>
+</div>
+</section>
+
+<section class="wrap block">
+<div class="dark" style="display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap">
+<p class="h5" style="max-width: 760px">Both engines are open source. The app is the face I would give them.</p>
+<a href="https://github.com/heysuryansh" class="btn" style="border: 0.5px solid #fff; color: #fff">See the engines on GitHub <span aria-hidden="true">→</span></a>
+</div>
+</section>
+
+<footer class="wrap" style="padding-bottom: 48px">
+<div class="dot"></div>
+<div style="display: flex; justify-content: space-between; gap: 32px; padding-top: 20px; flex-wrap: wrap">
+<p class="muted" style="margin: 0; max-width: 900px">Concept and design by Suryansh Srivastava. Engine: Product Studio and Reel Maker. Screens are a proposed direction; the scenes, media, checks and files shown come from the engines' real samples. Photos: public domain and CC0.</p>
+<p class="muted" style="margin: 0">2026</p>
+</div>
+</footer>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":9600}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
