@@ -1,5 +1,5 @@
 :root {
-  --ink: #222222; --muted: #A7A7A7; --line: #DEDEDE; --bg: #F8F8F8; --card: #fff;
+  --ink: #222222; --muted: #666666; --line: #DEDEDE; --bg: #F8F8F8; --card: #fff;
   --blue: #222222; --blue-tint: #EDEDED; --gold: #e8b84a; --ok: #1a7f4b; --warn: #9a5b00; --warn-tint: #fff4dd; --bad: #b3261e;
 }
 * { box-sizing: border-box; }
