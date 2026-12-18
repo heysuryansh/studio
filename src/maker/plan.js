@@ -28,26 +28,21 @@ export function planFromScript(title, script) {
   return split(script).map((t, i) => scene(t, i, i === 0 ? title.trim() : ''));
 }
 
-// Optional: the visitor's own Anthropic key. Sent straight from this browser to api.anthropic.com and kept only in memory.
-export async function planWithAI(key, model, title, script) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+// AI generation uses Studio's server-side proxy. Provider secrets never reach the browser.
+export async function planWithAI({ title, script, format, tone, language, duration }) {
+  const endpoint = import.meta.env.VITE_SCRIPT_API_URL || window.STUDIO_AI_API_URL || '';
+  if (!endpoint) throw new Error('AI generation is not connected yet. The Studio AI Worker must be deployed and its URL configured. You can still plan without AI.');
+  const base = endpoint.endsWith('/') ? endpoint.slice(0, -1) : endpoint;
+  const res = await fetch(base + '/api/script-plan', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({
-      model, max_tokens: 1200,
-      system: 'You plan short vertical videos. Reply with JSON only: {"scenes":[{"text":"caption line, at most 12 words","title":"optional on-screen heading, at most 5 words, usually empty","search":"2-3 word photo search"}]}. 4 to 10 scenes. Keep the writer\'s meaning and voice. Open with a hook.',
-      messages: [{ role: 'user', content: `Title: ${title}\n\nScript or idea:\n${script}` }]
-    })
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ title, script, format, tone, language, duration })
   });
-  if (!res.ok) {
-    const why = { 401: 'That key was not accepted.', 404: 'That model name was not found.', 429: 'The key has hit its limit. Try again shortly.' }[res.status];
-    throw new Error(why || `The AI service answered with an error (${res.status}).`);
-  }
-  const body = await res.json();
-  const text = (body.content || []).map(c => c.text || '').join('');
-  const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-  if (!Array.isArray(json.scenes) || !json.scenes.length) throw new Error('The AI reply had no scenes.');
-  return json.scenes.slice(0, 14).map((s, i) => ({ ...scene(String(s.text || '').slice(0, 160), i, String(s.title || '').slice(0, 60)), search: String(s.search || '').slice(0, 60) }));
+  let body = {};
+  try { body = await res.json(); } catch { /* handled below */ }
+  if (!res.ok) throw new Error(body.error || (res.status === 429 ? 'AI is busy. Try again shortly.' : 'The AI service could not complete this request.'));
+  if (!Array.isArray(body.scenes) || !body.scenes.length) throw new Error('The AI reply had no scenes.');
+  return body.scenes.slice(0, 14).map((s, i) => ({ ...scene(String(s.text || '').slice(0, 180), i, String(s.title || '').slice(0, 60)), search: String(s.search || '').slice(0, 80) }));
 }
 
 const plain = html => { const d = new DOMParser().parseFromString(String(html || ''), 'text/html'); d.querySelectorAll('script,style').forEach(n => n.remove()); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); };

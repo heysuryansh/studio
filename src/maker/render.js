@@ -46,15 +46,16 @@ const ease = p => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
 
 function drawPicture(ctx, W, H, img, motion, p, alpha) {
   if (!img) return;
+  const source = img.video || img;
   let scale = 1.1, dx = 0;
   if (motion === 'Zoom in') scale = 1 + 0.12 * p;
   else if (motion === 'Zoom out') scale = 1.12 - 0.12 * p;
   else if (motion === 'Pan right') dx = (p - 0.5) * 0.08;
   else if (motion === 'Pan left') dx = (0.5 - p) * 0.08;
-  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const iw = source.videoWidth || source.naturalWidth || source.width, ih = source.videoHeight || source.naturalHeight || source.height;
   const k = Math.max(W / iw, H / ih) * scale;
   ctx.globalAlpha = alpha;
-  ctx.drawImage(img, (W - iw * k) / 2 + dx * W, (H - ih * k) / 2, iw * k, ih * k);
+  ctx.drawImage(source, (W - iw * k) / 2 + dx * W, (H - ih * k) / 2, iw * k, ih * k);
   ctx.globalAlpha = 1;
 }
 
@@ -281,12 +282,124 @@ export async function loadFonts() {
 }
 
 // Renders the whole reel to a video file. Returns { blob, ext }.
-export async function exportVideo(plan, media, onProgress, signal) {
+function sceneTimeAt(plan, t) {
+  let elapsed = 0;
+  for (const s of plan.scenes) {
+    if (t < elapsed + s.dur) return { scene: s, local: t - elapsed };
+    elapsed += s.dur;
+  }
+  const last = plan.scenes[plan.scenes.length - 1];
+  return { scene: last, local: last?.dur || 0 };
+}
+
+async function syncExportVideo(plan, media, t) {
+  const { scene, local } = sceneTimeAt(plan, t);
+  const item = media[scene?.media];
+  if (!item?.video) return;
+  const video = item.video;
+  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : scene.dur;
+  const target = Math.max(0, Math.min(duration - 0.04, local % duration));
+  if (Math.abs(video.currentTime - target) < 0.025 && video.readyState >= 2) return;
+  await new Promise((resolve, reject) => {
+    const done = () => { cleanup(); resolve(); };
+    const fail = () => { cleanup(); reject(new Error('A video clip could not be decoded. Try a different file format.')); };
+    const cleanup = () => { video.removeEventListener('seeked', done); video.removeEventListener('error', fail); };
+    video.addEventListener('seeked', done, { once: true });
+    video.addEventListener('error', fail, { once: true });
+    video.currentTime = target;
+    if (video.readyState >= 2 && Math.abs(video.currentTime - target) < 0.025) done();
+  });
+}
+
+// Renders the whole reel to a video file. Returns { blob, ext }.
+
+async function exportVideoWithAudio(plan, media, canvas, ctx, onProgress, signal, audio) {
+  if (!canvas.captureStream || !('MediaRecorder' in window)) throw new Error('Audio export needs a browser with MediaRecorder and canvas capture. Try the latest Chrome, Edge or Safari.');
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) throw new Error('This browser cannot mix audio. Try a current Chrome, Edge or Safari.');
+  const audioContext = new AudioCtx();
+  await audioContext.resume();
+  const destination = audioContext.createMediaStreamDestination();
+  const voiceGain = audioContext.createGain(); voiceGain.gain.value = Number(audio.voiceVolume ?? 1); voiceGain.connect(destination);
+  const musicGain = audioContext.createGain(); musicGain.gain.value = Number(audio.musicVolume ?? 0.18); musicGain.connect(destination);
+  const voiceAnalyser = audioContext.createAnalyser(); voiceAnalyser.fftSize = 512; voiceGain.connect(voiceAnalyser);
+  const voiceSamples = new Uint8Array(voiceAnalyser.fftSize);
+  const clipGains = new Map(), sources = [], renderMedia = { ...media };
+  let exportStream = null, recorder = null;
+  const decode = async asset => audioContext.decodeAudioData(await asset.blob.arrayBuffer());
+  try {
+    if (audio.voice) { const source = audioContext.createBufferSource(); source.buffer = await decode(audio.voice); source.connect(voiceGain); sources.push(source); }
+    if (audio.music) { const source = audioContext.createBufferSource(); source.buffer = await decode(audio.music); source.loop = true; source.connect(musicGain); sources.push(source); }
+    for (const [id, item] of Object.entries(media)) {
+      if (!item?.video) continue;
+      const video = document.createElement('video');
+      video.src = item.src; video.preload = 'auto'; video.playsInline = true; video.loop = true; video.muted = false;
+      await new Promise((resolve, reject) => { video.onloadeddata = resolve; video.onerror = () => reject(new Error('A video clip could not be prepared for audio export.')); });
+      renderMedia[id] = { ...item, video };
+      const source = audioContext.createMediaElementSource(video), gain = audioContext.createGain();
+      gain.gain.value = 0; source.connect(gain); gain.connect(destination); clipGains.set(video, gain);
+    }
+    const canvasStream = canvas.captureStream(FPS);
+    exportStream = new MediaStream([...canvasStream.getVideoTracks(), ...destination.stream.getAudioTracks()]);
+    const types = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4'];
+    const mimeType = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    recorder = new MediaRecorder(exportStream, mimeType ? { mimeType, videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 192_000 } : { videoBitsPerSecond: 6_000_000 });
+    const parts = []; recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    const stopped = new Promise(resolve => { recorder.onstop = resolve; });
+    recorder.start(250);
+    const startAt = audioContext.currentTime + 0.08;
+    sources.forEach(source => source.start(startAt));
+    const dur = total(plan), t0 = performance.now();
+    let activeVideo = null, lastScene = null;
+    await new Promise((resolve, reject) => {
+      const tick = async () => {
+        if (signal?.aborted) { recorder.stop(); reject(new DOMException('Stopped', 'AbortError')); return; }
+        const t = Math.min((performance.now() - t0) / 1000, dur - 1 / FPS);
+        const { scene, local } = sceneTimeAt(plan, t);
+        if (scene !== lastScene) {
+          if (activeVideo) { activeVideo.pause(); clipGains.get(activeVideo)?.gain.setTargetAtTime(0, audioContext.currentTime, 0.025); }
+          const nextVideo = renderMedia[scene?.media]?.video || null;
+          if (nextVideo) {
+            const d = Number.isFinite(nextVideo.duration) && nextVideo.duration > 0 ? nextVideo.duration : scene.dur;
+            nextVideo.currentTime = Math.max(0, local % d);
+            clipGains.get(nextVideo)?.gain.setTargetAtTime(Number(audio.clipVolume ?? 0.65), audioContext.currentTime, 0.025);
+            try { await nextVideo.play(); } catch { /* browser may block playback of a silent clip */ }
+          }
+          activeVideo = nextVideo; lastScene = scene;
+        }
+        drawFrame(ctx, plan, renderMedia, t);
+        if (audio.music && audio.voice) {
+          voiceAnalyser.getByteTimeDomainData(voiceSamples);
+          let energy = 0; for (const sample of voiceSamples) { const v = (sample - 128) / 128; energy += v * v; }
+          const speaking = Math.sqrt(energy / voiceSamples.length) > 0.025;
+          musicGain.gain.setTargetAtTime(Number(audio.musicVolume ?? 0.18) * (speaking ? 0.28 : 1), audioContext.currentTime, 0.16);
+        }
+        onProgress?.(Math.min(1, t / dur));
+        if (t >= dur) resolve(); else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    if (activeVideo) activeVideo.pause();
+    recorder.stop(); await stopped;
+    exportStream.getTracks().forEach(track => track.stop());
+    return { blob: new Blob(parts, { type: recorder.mimeType || 'video/webm' }), ext: (recorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm' };
+  } finally {
+    if (recorder?.state === 'recording') recorder.stop();
+    exportStream?.getTracks().forEach(track => track.stop());
+    for (const source of sources) { try { source.stop(); } catch {} }
+    for (const item of Object.values(renderMedia)) if (item?.video) item.video.pause();
+    audioContext.close();
+  }
+}
+
+export async function exportVideo(plan, media, onProgress, signal, audio = {}) {
   const [W, H] = SHAPES[plan.shape];
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const frames = Math.round(total(plan) * FPS);
   await loadFonts();
+
+  if (audio.voice || audio.music || Object.values(media).some(item => item?.video)) return exportVideoWithAudio(plan, media, canvas, ctx, onProgress, signal, audio);
 
   let config = null;
   if ('VideoEncoder' in window) {
@@ -303,6 +416,7 @@ export async function exportVideo(plan, media, onProgress, signal) {
     for (let f = 0; f < frames; f++) {
       if (signal?.aborted) { enc.close(); throw new DOMException('Stopped', 'AbortError'); }
       if (failed) throw failed;
+      await syncExportVideo(plan, media, f / FPS);
       drawFrame(ctx, plan, media, f / FPS);
       const frame = new VideoFrame(canvas, { timestamp: Math.round((f * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
       enc.encode(frame, { keyFrame: f % (FPS * 2) === 0 });
@@ -325,9 +439,10 @@ export async function exportVideo(plan, media, onProgress, signal) {
   rec.start();
   const t0 = performance.now(), dur = total(plan);
   await new Promise((resolve, reject) => {
-    const tick = () => {
+    const tick = async () => {
       if (signal?.aborted) { rec.stop(); reject(new DOMException('Stopped', 'AbortError')); return; }
       const t = (performance.now() - t0) / 1000;
+      await syncExportVideo(plan, media, Math.min(t, dur - 1 / FPS));
       drawFrame(ctx, plan, media, Math.min(t, dur - 1 / FPS));
       onProgress?.(Math.min(1, t / dur));
       if (t >= dur) resolve(); else requestAnimationFrame(tick);

@@ -53,10 +53,14 @@ Source: [product-studio](https://github.com/heysuryansh/product-studio) · [reel
 
 - **Your script, pictures and finished video:** nothing. They stay on your device.
 - **Free pictures:** if you search, your search words go to Wikimedia Commons, and the pictures load from there. Only pictures whose licence allows reuse are shown, and the credits are written for you.
-- **AI plan (optional):** if you paste your own Anthropic key, your title and script go straight from your browser to Anthropic. The key is kept in memory only and is gone when you close the tab. This path has not been tested with a live key.
+- **AI script plan:** script briefs are sent through the Studio AI Worker to Groq for generation. Provider credentials stay server-side. The AI Worker must be deployed and configured by the site owner; visitors do not need API keys.
 - Fonts load from Google Fonts.
 
 A content security policy in the page allows only those destinations.
+
+## AI script generation setup
+
+The optional Cloudflare Worker in `worker/` powers AI script generation. Create a Groq API key, deploy the Worker, and set it as a secret with `npx wrangler secret put GROQ_API_KEY`. Configure `VITE_SCRIPT_API_URL` to the deployed Worker origin when building the site. The Worker applies a basic per-IP request limit. Groq free-tier availability and limits can change. Do not put provider keys in the frontend.
 
 ## Known limits
 

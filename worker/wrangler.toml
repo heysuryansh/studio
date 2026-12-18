@@ -1,0 +1,6 @@
+name = "studio-script-api"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+
+# Set the provider secret with: npx wrangler secret put GROQ_API_KEY
+# Deploy with: npx wrangler deploy
