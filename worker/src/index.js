@@ -1,4 +1,5 @@
 // Cloudflare Worker: deploy separately and set GROQ_API_KEY as a Worker secret.
+const hits = new Map();
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -14,10 +15,11 @@ export default {
     if (!env.GROQ_API_KEY) return json({ error: 'AI generation is not configured yet.' }, 503);
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const bucket = Math.floor(Date.now() / 60000);
-    const key = new URL(request.url).origin + ':' + ip + ':' + bucket;
-    const count = Number(await env.RATE_LIMIT?.get(key) || 0);
+    const key = ip + ':' + bucket;
+    const count = hits.get(key) || 0;
     if (count >= 5) return json({ error: 'You have reached the short-term generation limit. Try again in a minute.' }, 429);
-    await env.RATE_LIMIT?.put(key, String(count + 1), { expirationTtl: 90 });
+    hits.set(key, count + 1);
+    if (hits.size > 5000) for (const entry of hits.keys()) if (!entry.endsWith(':' + bucket)) hits.delete(entry);
     let input;
     try { input = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
     const title = String(input.title || '').slice(0, 100);
