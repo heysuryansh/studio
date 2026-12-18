@@ -46,15 +46,16 @@ const ease = p => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
 
 function drawPicture(ctx, W, H, img, motion, p, alpha) {
   if (!img) return;
+  const source = img.video || img;
   let scale = 1.1, dx = 0;
   if (motion === 'Zoom in') scale = 1 + 0.12 * p;
   else if (motion === 'Zoom out') scale = 1.12 - 0.12 * p;
   else if (motion === 'Pan right') dx = (p - 0.5) * 0.08;
   else if (motion === 'Pan left') dx = (0.5 - p) * 0.08;
-  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const iw = source.videoWidth || source.naturalWidth || source.width, ih = source.videoHeight || source.naturalHeight || source.height;
   const k = Math.max(W / iw, H / ih) * scale;
   ctx.globalAlpha = alpha;
-  ctx.drawImage(img, (W - iw * k) / 2 + dx * W, (H - ih * k) / 2, iw * k, ih * k);
+  ctx.drawImage(source, (W - iw * k) / 2 + dx * W, (H - ih * k) / 2, iw * k, ih * k);
   ctx.globalAlpha = 1;
 }
 
@@ -281,6 +282,36 @@ export async function loadFonts() {
 }
 
 // Renders the whole reel to a video file. Returns { blob, ext }.
+function sceneTimeAt(plan, t) {
+  let elapsed = 0;
+  for (const s of plan.scenes) {
+    if (t < elapsed + s.dur) return { scene: s, local: t - elapsed };
+    elapsed += s.dur;
+  }
+  const last = plan.scenes[plan.scenes.length - 1];
+  return { scene: last, local: last?.dur || 0 };
+}
+
+async function syncExportVideo(plan, media, t) {
+  const { scene, local } = sceneTimeAt(plan, t);
+  const item = media[scene?.media];
+  if (!item?.video) return;
+  const video = item.video;
+  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : scene.dur;
+  const target = Math.max(0, Math.min(duration - 0.04, local % duration));
+  if (Math.abs(video.currentTime - target) < 0.025 && video.readyState >= 2) return;
+  await new Promise((resolve, reject) => {
+    const done = () => { cleanup(); resolve(); };
+    const fail = () => { cleanup(); reject(new Error('A video clip could not be decoded. Try a different file format.')); };
+    const cleanup = () => { video.removeEventListener('seeked', done); video.removeEventListener('error', fail); };
+    video.addEventListener('seeked', done, { once: true });
+    video.addEventListener('error', fail, { once: true });
+    video.currentTime = target;
+    if (video.readyState >= 2 && Math.abs(video.currentTime - target) < 0.025) done();
+  });
+}
+
+// Renders the whole reel to a video file. Returns { blob, ext }.
 export async function exportVideo(plan, media, onProgress, signal) {
   const [W, H] = SHAPES[plan.shape];
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
@@ -303,6 +334,7 @@ export async function exportVideo(plan, media, onProgress, signal) {
     for (let f = 0; f < frames; f++) {
       if (signal?.aborted) { enc.close(); throw new DOMException('Stopped', 'AbortError'); }
       if (failed) throw failed;
+      await syncExportVideo(plan, media, f / FPS);
       drawFrame(ctx, plan, media, f / FPS);
       const frame = new VideoFrame(canvas, { timestamp: Math.round((f * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
       enc.encode(frame, { keyFrame: f % (FPS * 2) === 0 });
@@ -328,6 +360,7 @@ export async function exportVideo(plan, media, onProgress, signal) {
     const tick = () => {
       if (signal?.aborted) { rec.stop(); reject(new DOMException('Stopped', 'AbortError')); return; }
       const t = (performance.now() - t0) / 1000;
+      await syncExportVideo(plan, media, Math.min(t, dur - 1 / FPS));
       drawFrame(ctx, plan, media, Math.min(t, dur - 1 / FPS));
       onProgress?.(Math.min(1, t / dur));
       if (t >= dur) resolve(); else requestAnimationFrame(tick);
