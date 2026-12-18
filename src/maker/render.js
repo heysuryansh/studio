@@ -357,7 +357,7 @@ export async function exportVideo(plan, media, onProgress, signal) {
   rec.start();
   const t0 = performance.now(), dur = total(plan);
   await new Promise((resolve, reject) => {
-    const tick = () => {
+    const tick = async () => {
       if (signal?.aborted) { rec.stop(); reject(new DOMException('Stopped', 'AbortError')); return; }
       const t = (performance.now() - t0) / 1000;
       await syncExportVideo(plan, media, Math.min(t, dur - 1 / FPS));
