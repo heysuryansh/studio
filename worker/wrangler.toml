@@ -2,6 +2,5 @@ name = "studio-script-api"
 main = "src/index.js"
 compatibility_date = "2026-12-18"
 
-# Create a KV namespace and bind it as RATE_LIMIT for basic per-IP throttling.
 # Set the provider secret with: npx wrangler secret put GROQ_API_KEY
 # Deploy with: npx wrangler deploy
