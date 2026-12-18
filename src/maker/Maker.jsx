@@ -7,13 +7,29 @@ const STEPS = ['Brief', 'Plan', 'Look', 'Make'];
 const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 const text = s => new Blob([s], { type: 'text/plain' });
 
+function syncVideoMedia(plan, media, t) {
+  let elapsed = 0;
+  for (const s of plan.scenes) {
+    if (t < elapsed + s.dur) {
+      const item = media[s.media];
+      if (item?.video) {
+        const v = item.video;
+        const target = Math.max(0, Math.min((v.duration || s.dur) - 0.04, (t - elapsed) % (v.duration || s.dur)));
+        if (Number.isFinite(target) && Math.abs(v.currentTime - target) > 0.12) v.currentTime = target;
+      }
+      return;
+    }
+    elapsed += s.dur;
+  }
+}
+
 function Preview({ plan, media, paused }) {
   const ref = useRef(null);
   const [W, H] = SHAPES[plan.shape];
   useEffect(() => {
     const ctx = ref.current.getContext('2d'); let raf, t0 = performance.now(), live = true;
     const dur = total(plan);
-    const tick = now => { if (!live) return; if (dur > 0) drawFrame(ctx, plan, media, paused ? Math.min(1.2, dur - 0.05) : ((now - t0) / 1000) % dur); if (!paused) raf = requestAnimationFrame(tick); };
+    const tick = now => { if (!live) return; if (dur > 0) { const t = paused ? Math.min(1.2, dur - 0.05) : ((now - t0) / 1000) % dur; syncVideoMedia(plan, media, t); drawFrame(ctx, plan, media, t); } if (!paused) raf = requestAnimationFrame(tick); };
     loadFonts().then(() => { raf = requestAnimationFrame(tick); });
     return () => { live = false; cancelAnimationFrame(raf); };
   }, [plan, media, paused]);
@@ -63,10 +79,25 @@ export default function Maker() {
     patch(sceneId, { media: id }); setPick(null);
   }
   async function onUpload(e) {
-    const files = [...e.target.files].filter(f => f.type.startsWith('image/')); e.target.value = '';
+    const files = [...e.target.files].filter(f => f.type.startsWith('image/') || f.type.startsWith('video/')); e.target.value = '';
     const target = up.current; let i = scenes.findIndex(s => s.id === target);
     for (const f of files) {
-      try { const img = await loadImage(URL.createObjectURL(f)); const id = 'u' + Date.now() + Math.random().toString(36).slice(2, 6); const sc = scenes[i++]; if (!sc) break; await addPicture(sc.id, id, img); }
+      try {
+        const url = URL.createObjectURL(f);
+        let asset;
+        if (f.type.startsWith('video/')) {
+          const video = document.createElement('video');
+          video.src = url; video.muted = true; video.playsInline = true; video.preload = 'auto';
+          await new Promise((resolve, reject) => { video.onloadedmetadata = resolve; video.onerror = () => reject(new Error('That video could not be loaded.')); });
+          asset = { video, src: url, type: 'video' };
+        } else {
+          asset = await loadImage(url);
+          asset.type = 'image';
+        }
+        const id = 'u' + Date.now() + Math.random().toString(36).slice(2, 6);
+        const sc = scenes[i++]; if (!sc) break;
+        await addPicture(sc.id, id, asset);
+      }
       catch (err) { setNote(err.message); }
     }
   }
@@ -126,8 +157,8 @@ export default function Maker() {
 
           {step === 1 && <>
             <h1>Here is the plan</h1>
-            <p className="mk-sub">{scenes.length} scenes, {secs.toFixed(1)} seconds. Edit any line, set how long it stays, and give it a picture.</p>
-            <input ref={el => (up.el = el)} type="file" accept="image/*" multiple hidden onChange={onUpload} />
+            <p className="mk-sub">{scenes.length} scenes, {secs.toFixed(1)} seconds. Edit each line, set its duration, and add a photo or video clip.</p>
+            <input ref={el => (up.el = el)} type="file" accept="image/*,video/*" multiple hidden onChange={onUpload} />
             <ol className="mk-scenes">{scenes.map((s, i) => (
               <li key={s.id}>
                 <div className="mk-thumb" style={media[s.media] ? { backgroundImage: `url(${media[s.media].src})` } : null}><b>{i + 1}</b></div>
@@ -135,7 +166,7 @@ export default function Maker() {
                   <textarea rows={2} value={s.text} aria-label={`Scene ${i + 1} words`} onChange={e => patch(s.id, { text: e.target.value })} onBlur={e => patch(s.id, { dur: Math.max(s.dur, durFor(e.target.value)) })} />
                   <div className="mk-srow">
                     <label className="mk-dur">Seconds <input type="number" min="1" max="8" step="0.1" value={s.dur} onChange={e => patch(s.id, { dur: Math.max(1, Math.min(8, +e.target.value || 1)) })} /></label>
-                    <button className="mk-link" onClick={() => { up.current = s.id; up.el.click(); }}>Use my picture</button>
+                    <button className="mk-link" onClick={() => { up.current = s.id; up.el.click(); }}>Add photo or video</button>
                     <button className="mk-link" onClick={() => search(s.id, s.search || s.text.split(/\s+/).filter(w => w.length > 3).slice(0, 3).join(' '))}>Find a free one</button>
                     {credits[s.media] && <span className="mk-credit">{credits[s.media].words}</span>}
                     <button className="mk-link mk-del" disabled={scenes.length < 2} onClick={() => setScenes(ss => ss.filter(x => x.id !== s.id))}>Remove</button>
