@@ -322,7 +322,10 @@ async function exportVideoWithAudio(plan, media, canvas, ctx, onProgress, signal
   const destination = audioContext.createMediaStreamDestination();
   const voiceGain = audioContext.createGain(); voiceGain.gain.value = Number(audio.voiceVolume ?? 1); voiceGain.connect(destination);
   const musicGain = audioContext.createGain(); musicGain.gain.value = Number(audio.musicVolume ?? 0.18); musicGain.connect(destination);
+  const voiceAnalyser = audioContext.createAnalyser(); voiceAnalyser.fftSize = 512; voiceGain.connect(voiceAnalyser);
+  const voiceSamples = new Uint8Array(voiceAnalyser.fftSize);
   const clipGains = new Map(), sources = [], renderMedia = { ...media };
+  let exportStream = null, recorder = null;
   const decode = async asset => audioContext.decodeAudioData(await asset.blob.arrayBuffer());
   try {
     if (audio.voice) { const source = audioContext.createBufferSource(); source.buffer = await decode(audio.voice); source.connect(voiceGain); sources.push(source); }
@@ -337,10 +340,10 @@ async function exportVideoWithAudio(plan, media, canvas, ctx, onProgress, signal
       gain.gain.value = 0; source.connect(gain); gain.connect(destination); clipGains.set(video, gain);
     }
     const canvasStream = canvas.captureStream(FPS);
-    const stream = new MediaStream([...canvasStream.getVideoTracks(), ...destination.stream.getAudioTracks()]);
+    exportStream = new MediaStream([...canvasStream.getVideoTracks(), ...destination.stream.getAudioTracks()]);
     const types = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4'];
     const mimeType = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 192_000 } : { videoBitsPerSecond: 6_000_000 });
+    recorder = new MediaRecorder(exportStream, mimeType ? { mimeType, videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 192_000 } : { videoBitsPerSecond: 6_000_000 });
     const parts = []; recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
     const stopped = new Promise(resolve => { recorder.onstop = resolve; });
     recorder.start(250);
@@ -365,6 +368,12 @@ async function exportVideoWithAudio(plan, media, canvas, ctx, onProgress, signal
           activeVideo = nextVideo; lastScene = scene;
         }
         drawFrame(ctx, plan, renderMedia, t);
+        if (audio.music && audio.voice) {
+          voiceAnalyser.getByteTimeDomainData(voiceSamples);
+          let energy = 0; for (const sample of voiceSamples) { const v = (sample - 128) / 128; energy += v * v; }
+          const speaking = Math.sqrt(energy / voiceSamples.length) > 0.025;
+          musicGain.gain.setTargetAtTime(Number(audio.musicVolume ?? 0.18) * (speaking ? 0.28 : 1), audioContext.currentTime, 0.16);
+        }
         onProgress?.(Math.min(1, t / dur));
         if (t >= dur) resolve(); else requestAnimationFrame(tick);
       };
@@ -372,9 +381,11 @@ async function exportVideoWithAudio(plan, media, canvas, ctx, onProgress, signal
     });
     if (activeVideo) activeVideo.pause();
     recorder.stop(); await stopped;
-    stream.getTracks().forEach(track => track.stop());
+    exportStream.getTracks().forEach(track => track.stop());
     return { blob: new Blob(parts, { type: recorder.mimeType || 'video/webm' }), ext: (recorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm' };
   } finally {
+    if (recorder?.state === 'recording') recorder.stop();
+    exportStream?.getTracks().forEach(track => track.stop());
     for (const source of sources) { try { source.stop(); } catch {} }
     for (const item of Object.values(renderMedia)) if (item?.video) item.video.pause();
     audioContext.close();

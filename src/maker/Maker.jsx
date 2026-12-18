@@ -68,6 +68,7 @@ export default function Maker() {
   const musicInput = useRef(null);
   const abort = useRef(null);
   const up = useRef(null);
+  useEffect(() => () => { if (voiceRecorder.current?.state === 'recording') voiceRecorder.current.stop(); voiceStream.current?.getTracks().forEach(track => track.stop()); }, []);
 
   const plan = useMemo(() => ({ title, handle, shape, caption, look, accent, scenes }), [title, handle, shape, caption, look, accent, scenes]);
   const checks = useMemo(() => (scenes.length ? runChecks(plan, media, credits) : []), [plan, media, credits]);
