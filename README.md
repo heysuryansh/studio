@@ -53,7 +53,7 @@ Source: [product-studio](https://github.com/heysuryansh/product-studio) · [reel
 
 - **Your script, pictures and finished video:** nothing. They stay on your device.
 - **Free pictures:** if you search, your search words go to Wikimedia Commons, and the pictures load from there. Only pictures whose licence allows reuse are shown, and the credits are written for you.
-- **AI script plan:** script briefs are sent through the Studio AI Worker to Groq for generation. Provider credentials stay server-side. The AI Worker must be deployed and configured by the site owner; visitors do not need API keys.
+- **AI script plan:** script briefs are sent to Studio's Vercel server-side function and then to Groq for generation. Provider credentials stay server-side. Visitors do not need API keys.
 - Fonts load from Google Fonts.
 
 A content security policy in the page allows only those destinations.
