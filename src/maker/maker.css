@@ -98,3 +98,11 @@
 .mk-audio-volume { display: grid !important; grid-template-columns: 100px 1fr 44px; gap: 10px; align-items: center; margin: 14px 0 0 !important; color: #555; font-size: 12px !important; }
 .mk-audio-volume input { width: 100%; accent-color: #222; }
 .mk-audio-volume span { text-align: right; font-variant-numeric: tabular-nums; }
+
+.mk-ai { margin-top: 32px; border-top: 1px solid #DEDEDE; padding-top: 22px; }
+.mk-ai-heading { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:18px; }
+.mk-ai-heading h2 { margin:0 0 5px; color:#222; font:600 22px/1.2 "Inter Tight",system-ui,sans-serif; }
+.mk-ai-heading p { margin:0; color:#666; font-size:13.5px; line-height:1.5; }
+.mk-ai-tag { flex:none; border:1px solid #DEDEDE; border-radius:999px; padding:6px 10px; color:#555; font-size:11px; font-weight:600; }
+.mk select { display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:12px 14px; border:1px solid #DEDEDE; border-radius:8px; background:#fff; color:#222; font:400 14px "Inter Tight",system-ui,sans-serif; }
+.mk-ai .mk-actions { justify-content:flex-start; margin-top:16px; }
