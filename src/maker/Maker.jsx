@@ -88,7 +88,7 @@ export default function Maker() {
         if (f.type.startsWith('video/')) {
           const video = document.createElement('video');
           video.src = url; video.muted = true; video.playsInline = true; video.preload = 'auto';
-          await new Promise((resolve, reject) => { video.onloadedmetadata = resolve; video.onerror = () => reject(new Error('That video could not be loaded.')); });
+          await new Promise((resolve, reject) => { video.onloadeddata = resolve; video.onerror = () => reject(new Error('That video could not be loaded.')); });
           asset = { video, src: url, type: 'video' };
         } else {
           asset = await loadImage(url);
