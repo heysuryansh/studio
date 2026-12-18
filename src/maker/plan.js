@@ -32,7 +32,8 @@ export function planFromScript(title, script) {
 export async function planWithAI({ title, script, format, tone, language, duration }) {
   const endpoint = import.meta.env.VITE_SCRIPT_API_URL || window.STUDIO_AI_API_URL || '';
   if (!endpoint) throw new Error('AI generation is not connected yet. The Studio AI Worker must be deployed and its URL configured. You can still plan without AI.');
-  const res = await fetch(endpoint.replace(/\\/$/, '') + '/api/script-plan', {
+  const base = endpoint.endsWith('/') ? endpoint.slice(0, -1) : endpoint;
+  const res = await fetch(base + '/api/script-plan', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ title, script, format, tone, language, duration })
