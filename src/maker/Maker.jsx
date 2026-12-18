@@ -55,6 +55,17 @@ export default function Maker() {
   const [pick, setPick] = useState(null); // { sceneId, q, results, loading, error }
   const [progress, setProgress] = useState(null);
   const [result, setResult] = useState(null);
+  const [voice, setVoice] = useState(null);
+  const [music, setMusic] = useState(null);
+  const [voiceVolume, setVoiceVolume] = useState(1);
+  const [musicVolume, setMusicVolume] = useState(0.18);
+  const [clipVolume, setClipVolume] = useState(0.65);
+  const [recording, setRecording] = useState(false);
+  const voiceRecorder = useRef(null);
+  const voiceChunks = useRef([]);
+  const voiceStream = useRef(null);
+  const voiceInput = useRef(null);
+  const musicInput = useRef(null);
   const abort = useRef(null);
   const up = useRef(null);
 
@@ -110,11 +121,40 @@ export default function Maker() {
     try { await addPicture(pick.sceneId, r.id, await loadImage(r.url, true), r.credit); } catch (e) { setPick(p => ({ ...p, error: e.message })); }
   }
 
+  function setAudioFile(kind, file) {
+    if (!file) return;
+    const asset = { blob: file, url: URL.createObjectURL(file), name: file.name };
+    (kind === 'voice' ? setVoice : setMusic)(asset);
+    setResult(null);
+  }
+
+  async function startVoiceRecording() {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('Voice recording is not supported in this browser. Try a current Chrome, Edge or Safari over HTTPS.');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voiceStream.current = stream; voiceChunks.current = [];
+      const recorder = new MediaRecorder(stream);
+      voiceRecorder.current = recorder;
+      recorder.ondataavailable = e => { if (e.data.size) voiceChunks.current.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(voiceChunks.current, { type: recorder.mimeType || 'audio/webm' });
+        if (blob.size) setAudioFile('voice', new File([blob], `voiceover.${blob.type.includes('mp4') ? 'm4a' : 'webm'}`, { type: blob.type }));
+        stream.getTracks().forEach(track => track.stop()); voiceStream.current = null;
+        setRecording(false);
+      };
+      recorder.start(); setRecording(true); setNote('Recording voiceover. Speak naturally, then stop when you are done.');
+    } catch (e) { setNote(e.message || 'Microphone access was not available.'); }
+  }
+
+  function stopVoiceRecording() {
+    if (voiceRecorder.current?.state === 'recording') voiceRecorder.current.stop();
+  }
+
   async function make() {
     setNote(''); setResult(null); setProgress(0);
     abort.current = new AbortController();
     try {
-      const { blob, ext } = await exportVideo(plan, media, setProgress, abort.current.signal);
+      const { blob, ext } = await exportVideo(plan, media, setProgress, abort.current.signal, { voice, music, voiceVolume, musicVolume, clipVolume });
       const cover = await coverJpeg(plan, media);
       setResult({ blob, ext, cover, url: URL.createObjectURL(blob), size: blob.size });
     } catch (e) { if (e.name !== 'AbortError') setNote(e.message || 'The video could not be made in this browser.'); }
@@ -189,6 +229,35 @@ export default function Maker() {
             <div className="mk-field"><span>Captions</span><div className="mk-chips">{CAPTIONS.map(c => <button key={c} className={c === caption ? 'on' : ''} onClick={() => { setCaption(c); setResult(null); }}>{c}</button>)}</div></div>
             <div className="mk-field"><span>Colour grade</span><div className="mk-chips">{Object.keys(LOOKS).map(c => <button key={c} className={c === look ? 'on' : ''} onClick={() => { setLook(c); setResult(null); }}>{c}</button>)}</div></div>
             <div className="mk-field"><span>Accent</span><div className="mk-swatches">{ACCENTS.map(c => <button key={c} aria-label={`Accent ${c}`} className={c === accent ? 'on' : ''} style={{ background: c }} onClick={() => { setAccent(c); setResult(null); }} />)}</div></div>
+            <section className="mk-audio">
+              <h2>Sound</h2>
+              <p className="mk-audio-note">Add your own narration, record a voiceover, or place music under your video. Everything stays in this browser.</p>
+              <div className="mk-audio-card">
+                <div className="mk-audio-head"><b>Voiceover</b><span>{voice ? voice.name : 'No narration added'}</span></div>
+                <div className="mk-audio-actions">
+                  <button className="mk-ghost" onClick={() => voiceInput.current?.click()}>Upload voiceover</button>
+                  {!recording ? <button className="mk-ghost" onClick={startVoiceRecording}>Record voiceover</button> : <button className="mk-primary" onClick={stopVoiceRecording}>Stop recording</button>}
+                  {voice && <button className="mk-link" onClick={() => { URL.revokeObjectURL(voice.url); setVoice(null); setResult(null); }}>Remove</button>}
+                </div>
+                <input ref={voiceInput} type="file" accept="audio/*" hidden onChange={e => { setAudioFile('voice', e.target.files?.[0]); e.target.value = ''; }} />
+                {voice && <audio className="mk-audio-player" controls src={voice.url} />}
+                <label className="mk-audio-volume">Voice volume <input type="range" min="0" max="1.5" step="0.05" value={voiceVolume} onChange={e => setVoiceVolume(+e.target.value)} /><span>{Math.round(voiceVolume * 100)}%</span></label>
+              </div>
+              <div className="mk-audio-card">
+                <div className="mk-audio-head"><b>Background music</b><span>{music ? music.name : 'Optional'}</span></div>
+                <div className="mk-audio-actions">
+                  <button className="mk-ghost" onClick={() => musicInput.current?.click()}>Upload music</button>
+                  {music && <button className="mk-link" onClick={() => { URL.revokeObjectURL(music.url); setMusic(null); setResult(null); }}>Remove</button>}
+                </div>
+                <input ref={musicInput} type="file" accept="audio/*" hidden onChange={e => { setAudioFile('music', e.target.files?.[0]); e.target.value = ''; }} />
+                {music && <audio className="mk-audio-player" controls src={music.url} />}
+                <label className="mk-audio-volume">Music volume <input type="range" min="0" max="1" step="0.01" value={musicVolume} onChange={e => setMusicVolume(+e.target.value)} /><span>{Math.round(musicVolume * 100)}%</span></label>
+              </div>
+              <div className="mk-audio-card">
+                <div className="mk-audio-head"><b>Clip sound</b><span>Original audio from uploaded video clips</span></div>
+                <label className="mk-audio-volume">Clip volume <input type="range" min="0" max="1.5" step="0.05" value={clipVolume} onChange={e => setClipVolume(+e.target.value)} /><span>{Math.round(clipVolume * 100)}%</span></label>
+              </div>
+            </section>
             <div className="mk-actions"><button className="mk-primary" onClick={() => setStep(3)}>Check and make</button></div>
           </>}
 
@@ -205,7 +274,7 @@ export default function Maker() {
               <button className="mk-ghost" onClick={() => save(text(postText(plan)), `${slug}-post.txt`)}>Post text</button>
               <button className="mk-ghost" onClick={() => save(text(creditsText(plan, credits)), `${slug}-credits.txt`)}>Credits</button>
             </div>}
-            {result && <p className="mk-fine">No voice or music is added. Add sound in the app you post from.</p>}
+            {result && <p className="mk-fine">{voice || music || Object.values(media).some(x => x?.type === 'video') ? 'Your selected audio tracks are mixed into the exported video.' : 'Add a voiceover or music in the Sound section if you want audio.'}</p>}
           </>}
           {note && <p className="mk-warn" role="alert">{note}</p>}
         </section>

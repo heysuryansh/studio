@@ -84,3 +84,17 @@
 .mk-primary, .mk-ghost { border-radius: 8px; font-weight: 500; transition: color .3s, background .3s, border .3s; }
 .mk-scenes > li, .mk-checks, .mk-progress, .mk-warn { border-radius: 8px; }
 .mk-preview { border-radius: 14px; box-shadow: none; }
+
+.mk-audio { margin-top: 34px; border-top: 1px solid #DEDEDE; padding-top: 22px; }
+.mk-audio h2 { margin: 0 0 6px; font: 600 22px/1.2 "Inter Tight", system-ui, sans-serif; }
+.mk-audio-note { margin: 0 0 16px; color: #666; font-size: 13.5px; line-height: 1.5; }
+.mk-audio-card { background: #fff; border: 1px solid #DEDEDE; border-radius: 8px; padding: 14px; margin: 10px 0; }
+.mk-audio-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.mk-audio-head b { color: #222; font-size: 14px; }
+.mk-audio-head span { color: #777; font-size: 12px; overflow-wrap: anywhere; }
+.mk-audio-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.mk-audio-actions .mk-ghost { padding: 8px 12px; font-size: 13px; }
+.mk-audio-player { display: block; width: 100%; height: 34px; margin-top: 12px; }
+.mk-audio-volume { display: grid !important; grid-template-columns: 100px 1fr 44px; gap: 10px; align-items: center; margin: 14px 0 0 !important; color: #555; font-size: 12px !important; }
+.mk-audio-volume input { width: 100%; accent-color: #222; }
+.mk-audio-volume span { text-align: right; font-variant-numeric: tabular-nums; }
