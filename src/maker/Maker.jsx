@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ACCENTS, CAPTIONS, LOOKS, SHAPES, coverJpeg, drawFrame, exportVideo, loadFonts, runChecks, srt, total } from './render.js';
 import { SAMPLE, creditsText, durFor, loadImage, planFromScript, planWithAI, postText, scene, searchFree } from './plan.js';
+import { SCRIPT_FORMATS, ALL_SCRIPT_FORMATS, DEFAULT_FORMAT } from './scriptFormats.js';
 import './maker.css';
 
 const STEPS = ['Brief', 'Plan', 'Look', 'Make'];
@@ -48,8 +49,11 @@ export default function Maker() {
   const [scenes, setScenes] = useState([]);
   const [media, setMedia] = useState({});
   const [credits, setCredits] = useState({});
-  const [key, setKey] = useState('');
-  const [model, setModel] = useState('claude-haiku-5-5');
+  const [formatCategory, setFormatCategory] = useState(SCRIPT_FORMATS[0].category);
+  const [format, setFormat] = useState(DEFAULT_FORMAT);
+  const [tone, setTone] = useState('Clear and engaging');
+  const [language, setLanguage] = useState('English');
+  const [duration, setDuration] = useState('30');
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const [pick, setPick] = useState(null); // { sceneId, q, results, loading, error }
@@ -79,7 +83,7 @@ export default function Maker() {
     if (!script.trim()) { setNote('Write a line or two first.'); return; }
     try {
       setBusy(ai ? 'Asking the AI for a plan…' : '');
-      const next = ai ? await planWithAI(key.trim(), model.trim(), title, script) : planFromScript(title, script);
+      const next = ai ? await planWithAI({ title, script, format, tone, language, duration: Number(duration) }) : planFromScript(title, script);
       if (!next.length) { setNote('Write a line or two first.'); return; }
       setScenes(next); setStep(1);
     } catch (e) { setNote((e.message || 'That did not work.') + ' You can still plan without AI.'); }
@@ -185,15 +189,32 @@ export default function Maker() {
               <div className="mk-field"><span>Shape</span><div className="mk-seg">{Object.keys(SHAPES).map(s => <button key={s} className={s === shape ? 'on' : ''} onClick={() => { setShape(s); setResult(null); }}>{s}</button>)}</div></div>
             </div>
             <div className="mk-actions"><button className="mk-primary" onClick={() => makePlan(false)}>Plan my video</button></div>
-            <details className="mk-ai">
-              <summary>Have an Anthropic key? Let AI write the plan</summary>
-              <p>Your key goes straight from this browser to Anthropic and is forgotten when you close the tab. You pay Anthropic for the request. This path has not been tested by the author with a live key.</p>
+            <section className="mk-ai">
+              <div className="mk-ai-heading"><div><h2>Write the plan with AI</h2><p>Choose a format and let AI turn your idea into a scene-by-scene script.</p></div><span className="mk-ai-tag">100+ formats</span></div>
+              <label>Script format
+                <select value={formatCategory} onChange={e => { setFormatCategory(e.target.value); const group = SCRIPT_FORMATS.find(g => g.category === e.target.value); if (group && !group.items.includes(format)) setFormat(group.items[0]); }}>
+                  {SCRIPT_FORMATS.map(group => <option key={group.category} value={group.category}>{group.category}</option>)}
+                </select>
+              </label>
+              <label>Format
+                <select value={format} onChange={e => setFormat(e.target.value)}>
+                  {SCRIPT_FORMATS.find(group => group.category === formatCategory)?.items.map(item => <option key={item} value={item}>{item}</option>)}
+                </select>
+              </label>
               <div className="mk-row">
-                <label>API key <input type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} placeholder="sk-ant-…" /></label>
-                <label>Model <input value={model} onChange={e => setModel(e.target.value)} /></label>
+                <label>Tone
+                  <select value={tone} onChange={e => setTone(e.target.value)}>{['Clear and engaging','Conversational','Cinematic','Warm and personal','Witty','Authoritative','Inspirational','Documentary','Playful','Dramatic','Minimal and thoughtful'].map(x => <option key={x}>{x}</option>)}</select>
+                </label>
+                <label>Language
+                  <select value={language} onChange={e => setLanguage(e.target.value)}>{['English','Hindi','Hinglish','Spanish','French','German','Portuguese','Japanese','Korean','Arabic'].map(x => <option key={x}>{x}</option>)}</select>
+                </label>
               </div>
-              <button className="mk-ghost" disabled={!key.trim() || !!busy} onClick={() => makePlan(true)}>{busy || 'Plan with AI'}</button>
-            </details>
+              <label>Target duration
+                <select value={duration} onChange={e => setDuration(e.target.value)}>{[['15','15 seconds'],['30','30 seconds'],['45','45 seconds'],['60','1 minute'],['90','90 seconds'],['120','2 minutes'],['180','3 minutes']].map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select>
+              </label>
+              <p className="mk-fine">AI requests go through Studio's secure generation service. Your script is sent to the AI provider to create the plan. No visitor API key is needed.</p>
+              <div className="mk-actions"><button className="mk-ghost" onClick={() => makePlan(false)}>Plan without AI</button><button className="mk-primary" disabled={!!busy} onClick={() => makePlan(true)}>{busy || 'Generate script with AI'}</button></div>
+            </section>
           </>}
 
           {step === 1 && <>
