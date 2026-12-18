@@ -10,7 +10,7 @@ const CSP = [
   "font-src https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org",
   "media-src 'self' blob:",
-  "connect-src 'self' https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://api.anthropic.com",
+  "connect-src 'self' https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org",
   "worker-src 'self' blob:",
   "base-uri 'self'",
   "form-action 'none'",
