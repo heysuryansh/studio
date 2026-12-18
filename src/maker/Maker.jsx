@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ACCENTS, CAPTIONS, LOOKS, SHAPES, coverJpeg, drawFrame, exportVideo, loadFonts, runChecks, srt, total } from './render.js';
 import { SAMPLE, creditsText, durFor, loadImage, planFromScript, planWithAI, postText, scene, searchFree } from './plan.js';
-import { SCRIPT_FORMATS, ALL_SCRIPT_FORMATS, DEFAULT_FORMAT } from './scriptFormats.js';
+import { SCRIPT_FORMATS, DEFAULT_FORMAT } from './scriptFormats.js';
 import './maker.css';
 
 const STEPS = ['Brief', 'Plan', 'Look', 'Make'];
