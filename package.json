@@ -8,7 +8,8 @@
     "screens": "node tools/compile-screens.mjs",
     "dev": "npm run screens && vite",
     "build": "npm run screens && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "mp4-muxer": "^5.2.2",

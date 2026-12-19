@@ -43,13 +43,16 @@ export default function Home() {
             </div>
           </div>
           <div className="door">
-            <span className="tag">Prototype · sample content</span>
-            <h2>Record my product</h2>
-            <p>Point Studio at a running app and it walks the workflow, records it, and hands back a video, a help article and a deck. Shown here with an invented app, Harbor.</p>
+            <span className="tag live">Works now</span>
+            <h2>Record my screen</h2>
+            <p>Record your screen, a window, a tab, an area or your camera, with your microphone and the sound from the page. Countdown, pause, a circle for your camera, and a file you download. It runs on your device.</p>
             <div className="row">
-              <a className="btn" href="#/play/desktop/DemoBrief">Desktop</a>
-              <a className="btn ghost" href="#/play/mobile/New">Phone</a>
+              <a className="btn" href="#/record">Record →</a>
             </div>
+            <p className="door-foot">
+              The agent that walks a product on its own is still a prototype:
+              {' '}<a href="#/play/desktop/DemoBrief">desktop</a> · <a href="#/play/mobile/New">phone</a>
+            </p>
           </div>
         </section>
 

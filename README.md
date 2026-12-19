@@ -1,22 +1,54 @@
 # Studio
 
-<a href="https://heysuryansh.github.io/studio/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png"><img src="docs/banner.png" alt="Studio: one sentence in, one video out"></picture></a>
+[![Studio: one sentence in, one video out](docs/banner.png)](https://heysuryansh.github.io/studio/)
 
-**A sentence in. A checked, finished video out.**
+**A sentence in. A checked, finished video out.** 🎬
 
-Studio brings two of my tools into one place: **Reel Maker** (short vertical videos from a script) and **Product Studio** (a recorded demo of your own product). It is a design project first: 23 designed screens for desktop and mobile, a case study, and a working reel maker you can use in your browser.
+Studio makes short videos in your browser. Write a few lines and get a finished reel, or record your screen and walk through your own product. No sign-up, no install, no key, nothing uploaded.
 
 ### [Try it now →](https://heysuryansh.github.io/studio/)
 
-No sign-up, no install, no key needed.
+<!--
+  Demo loop goes here once recorded:
+  ![Studio in use](docs/demo.gif)
+  Record it with Studio itself at #/record, 10 to 15 seconds, silent, 1200 px wide, under 8 MB.
+  Show: type a script, pick a caption style by eye, download. Then drop the file in docs/ and
+  uncomment the line above.
+-->
+
+
+## Features
+
+🎬 **Make a reel** from a few lines of script: timed scenes, free pictures, 8 caption styles, 5 colour grades, MP4 at 1080 px
+
+🎥 **Record** your whole screen, one window, one tab, a dragged area, or just your camera
+
+🎙️ **Record your microphone and the sound from the page**, with hold to talk when you want quiet
+
+⭕ **Put your camera in a circle** on top of the recording, in any corner, in three sizes
+
+⏱️ **Set a countdown, pause mid-way, or have it stop by itself** after a set number of minutes
+
+✂️ **Get the file straight away** as MP4, or WebM where a browser cannot write MP4
+
+💾 **Save to your own Google Drive** and get a link to share, when the site is built with a Google client ID
+
+✏️ **Draw, cover up, spotlight and show your clicks** on any live page with the [companion extension](extension)
+
+🖼️ **Free pictures with the credits written for you**, from Wikimedia Commons
+
+🔒 **Nothing leaves your device**: no account, no analytics, no server holding your video
+
+🎛️ **Play the whole product**: 23 designed screens for desktop and phone, with the case study behind them
 
 ## What works today
 
-| | What you get | How real is it |
-|---|---|---|
+|  | What you get | How real is it |
+| --- | --- | --- |
 | **Make a reel** | Write a script, get timed scenes, pick pictures, choose from 8 caption styles and 5 colour grades, download the video (MP4, 1080 px), cover image, captions file, post text and picture credits | **Real.** The video is made on your device |
+| **Record my screen** | Screen, window, tab, area or camera, with microphone and page sound, countdown, pause, auto-stop, camera circle, then download or save to Drive | **Real.** The recording is made on your device |
 | **Play the product** | Every designed screen, desktop and mobile, clickable from start to finish | **Prototype** with sample content |
-| **Record my product** | The designed flow for signing in, walking through and recording a product demo | **Prototype.** Recording a live product needs the real engine below |
+| **Agentic product demo** | The designed flow where Studio signs in, walks your product and records it for you | **Prototype.** Driving a live product needs the real engine below |
 
 The prototype screens say "Prototype · sample content" at the top so nobody mistakes them for the working part.
 
@@ -24,14 +56,18 @@ The prototype screens say "Prototype · sample content" at the top so nobody mis
 
 Six choices shape the product. Each one came with something I said no to.
 
-1. **The plan is the interface.** The main screen is the numbered scene plan: read it, change a line, approve. *Said no to* a timeline editor and a chat-only app.
-2. **Choose by eye, never by name.** Every caption style, look and transition is a live tile on your own frame. *Said no to* a dropdown of style names.
-3. **A refusal is a feature.** Each check is shown, a failure is explained in one line, and the fix happens in view. *Said no to* a silent auto-fix.
-4. **You sign in, the agent never does.** The hand-off has its own screen, with a plain line on what the agent will and will not touch. *Said no to* saving a login to make it faster.
-5. **The phone decides, the desktop makes.** The phone is built for the seconds it takes to approve a plan. *Said no to* a full editor squeezed onto a phone.
-6. **Blue means the agent.** Blue is only the agent acting or proposing, ink is yours, amber is a gap, green is a passed check. *Said no to* a dark, cinematic editor theme.
+1. **The plan is the interface.** The main screen is the numbered scene plan: read it, change a line, approve. _Said no to_ a timeline editor and a chat-only app.
+2. **Choose by eye, never by name.** Every caption style, look and transition is a live tile on your own frame. _Said no to_ a dropdown of style names.
+3. **A refusal is a feature.** Each check is shown, a failure is explained in one line, and the fix happens in view. _Said no to_ a silent auto-fix.
+4. **You sign in, the agent never does.** The hand-off has its own screen, with a plain line on what the agent will and will not touch. _Said no to_ saving a login to make it faster.
+5. **The phone decides, the desktop makes.** The phone is built for the seconds it takes to approve a plan. _Said no to_ a full editor squeezed onto a phone.
+6. **Blue means the agent.** Blue is only the agent acting or proposing, ink is yours, amber is a gap, green is a passed check. _Said no to_ a dark, cinematic editor theme.
 
 [Read the full case study →](https://heysuryansh.github.io/studio/#/play/Main) It covers the problem, the motion rules, the visual system and what I would test next.
+
+## The companion extension
+
+A web page is not allowed to draw on another page, hide part of it, or follow your clicks across tabs. The small Chrome extension in [`extension/`](extension) does those three things while the recorder captures the picture: pen, arrow, box, an opaque cover for anything private, spotlight, click rings. Nothing touches a page until you press the icon, and then only the tab in front of you. No build step, load the folder unpacked.
 
 ## Run the real engines
 
@@ -51,22 +87,35 @@ Source: [product-studio](https://github.com/heysuryansh/product-studio) · [reel
 
 ## What leaves your browser
 
-- **Your script, pictures and finished video:** nothing. They stay on your device.
+- **Your script, pictures, recordings and finished video:** nothing. They stay on your device.
 - **Free pictures:** if you search, your search words go to Wikimedia Commons, and the pictures load from there. Only pictures whose licence allows reuse are shown, and the credits are written for you.
 - **AI script plan:** script briefs are sent through the Studio AI Worker to Groq for generation. Provider credentials stay server-side. The AI Worker must be deployed and configured by the site owner; visitors do not need API keys.
+- **Save to Drive:** only if you press it. The file goes from your browser straight to Google with the narrow `drive.file` scope, which can only touch files this app created. Studio has no server in the middle and keeps no copy.
 - Fonts load from Google Fonts.
 
-A content security policy in the page allows only those destinations.
+A content security policy in the page allows only those destinations, and Google is only allowed in builds that have Drive turned on.
 
 ## AI script generation setup
 
 The optional Cloudflare Worker in `worker/` powers AI script generation. Create a Groq API key, deploy the Worker, and set it as a secret with `npx wrangler secret put GROQ_API_KEY`. Configure `VITE_SCRIPT_API_URL` to the deployed Worker origin when building the site. The Worker applies a basic per-IP request limit. Groq free-tier availability and limits can change. Do not put provider keys in the frontend.
 
+## Save to Drive setup
+
+Off unless you build with a client ID. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an OAuth client ID of type Web application, add your site's origin to the authorised JavaScript origins, enable the Google Drive API, then build with:
+
+```
+VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com npm run build
+```
+
+Visitors sign in to their own Google account in Google's own window. Studio never sees the password, and the button is hidden when no client ID is set.
+
 ## Known limits
 
-- No voice and no music. Add sound in the app you post from.
+- No voice and no music in reels. Add sound in the app you post from.
 - MP4 export needs a current Chrome, Edge or Safari. Other browsers fall back to a WebM recording made in real time.
 - Captions are timed evenly across each scene, not to speech.
+- Screen recording needs a computer. No mobile browser allows it, and Chrome and Edge only offer page sound when you share a tab.
+- Hold to talk only hears the key while the Studio tab is in front, so the recording bar has a hold button too.
 
 ## Run it yourself
 
@@ -76,6 +125,12 @@ npm run dev
 ```
 
 `npm run build` compiles the design screens in `screens/` into React (see `tools/compile-screens.mjs`) and builds the site into `dist/`.
+
+`npm test` runs the recording engine against stand-in browser APIs: what ends a recording, when the microphone is live, where a chosen area lands, and what happens when a browser refuses page sound. No screen needed, no dependencies added.
+
+## Acknowledgements
+
+The recorder was shaped by what [Screenity](https://github.com/alyssaxuu/screenity) proved people want from a screen recorder. None of its code is here. Everything in this repository is written against the browser's own capture, canvas and extension APIs, which is why Studio can stay MIT.
 
 ## Licence
 

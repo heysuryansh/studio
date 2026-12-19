@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Studio companion</title>
+  <style>
+    :root { --ink: #222; --line: #dedede; --muted: #666; --gold: #e8b84a; }
+    * { box-sizing: border-box; }
+    body { width: 268px; margin: 0; padding: 14px; font: 14px/1.45 "Inter Tight", system-ui, sans-serif; color: var(--ink); background: #f8f8f8; }
+    h1 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+    p.lede { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    button { min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { border-color: var(--ink); }
+    button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .row { display: flex; gap: 6px; margin-top: 6px; }
+    .row button { flex: 1; }
+    .swatches { display: flex; gap: 6px; margin: 10px 0 2px; }
+    .sw { width: 24px; height: 24px; min-height: 24px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+    .sw.on { border-color: var(--ink); }
+    a { display: block; margin-top: 12px; font-size: 12px; color: var(--ink); }
+    #why { margin: 10px 0 0; font-size: 12px; color: #8a1d16; }
+  </style>
+</head>
+<body>
+  <h1>Studio companion</h1>
+  <p class="lede">Draw on this page while you record. Nothing is read or sent.</p>
+
+  <div class="grid">
+    <button data-tool="pen">Pen</button>
+    <button data-tool="arrow">Arrow</button>
+    <button data-tool="box">Box</button>
+    <button data-tool="blur">Cover</button>
+  </div>
+
+  <div class="swatches">
+    <button class="sw on" data-colour="#e8b84a" style="background:#e8b84a" title="Gold"></button>
+    <button class="sw" data-colour="#b3261e" style="background:#b3261e" title="Red"></button>
+    <button class="sw" data-colour="#1a7f4b" style="background:#1a7f4b" title="Green"></button>
+    <button class="sw" data-colour="#222222" style="background:#222222" title="Ink"></button>
+    <button class="sw" data-colour="#ffffff" style="background:#fff;border-color:#dedede" title="White"></button>
+  </div>
+
+  <div class="row">
+    <button data-toggle="spotlight">Spotlight</button>
+    <button data-toggle="clicks">Show clicks</button>
+  </div>
+  <div class="row">
+    <button data-send="clear">Clear</button>
+    <button data-send="off">Turn off</button>
+  </div>
+
+  <p id="why" hidden></p>
+  <a href="https://heysuryansh.github.io/studio/#/record" target="_blank" rel="noreferrer">Open the Studio recorder →</a>
+
+  <script src="popup.js"></script>
+</body>
+</html>
