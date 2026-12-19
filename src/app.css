@@ -71,3 +71,7 @@ body, .mk { font-family: "Inter Tight", system-ui, sans-serif; }
 .cmds a { text-decoration: underline; text-underline-offset: 4px; }
 .device { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation: none !important; } }
+
+/* Home: small print inside a door */
+.door-foot { margin: 0; flex: none; font-size: 13px; color: var(--muted); }
+.door-foot a { color: var(--ink); }

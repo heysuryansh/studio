@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Studio companion",
+  "version": "0.1.0",
+  "description": "Draw on any page, blur anything private, spotlight a part of it and show your clicks, while you record with Studio.",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_title": "Studio companion", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" },
+  "commands": {
+    "toggle-draw": {
+      "suggested_key": { "default": "Alt+Shift+D" },
+      "description": "Draw on the page"
+    },
+    "toggle-spotlight": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Spotlight where the pointer is"
+    }
+  },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

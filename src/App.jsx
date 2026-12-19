@@ -3,6 +3,7 @@ import Home from './Home.jsx';
 import Player from './Player.jsx';
 
 const Maker = lazy(() => import('./maker/Maker.jsx'));
+const Recorder = lazy(() => import('./record/Recorder.jsx'));
 const route = () => (location.hash.startsWith('#/') ? location.hash.slice(2) : '');
 
 export default function App() {
@@ -14,5 +15,6 @@ export default function App() {
   }, []);
   if (path.startsWith('play/')) return <Player name={path.slice(5)} />;
   if (path === 'make') return <Suspense fallback={<p className="loading">Loading the reel maker…</p>}><Maker /></Suspense>;
+  if (path === 'record') return <Suspense fallback={<p className="loading">Loading the recorder…</p>}><Recorder /></Suspense>;
   return <Home />;
 }
