@@ -147,9 +147,7 @@ npm run dev
 
 `npm test` runs the recording engine against stand-in browser APIs: what ends a recording, when the microphone is live, where a chosen area lands, and what happens when a browser refuses page sound. No screen needed, no dependencies added.
 
-## Acknowledgements
 
-The recorder was shaped by what [Screenity](https://github.com/alyssaxuu/screenity) proved people want from a screen recorder. None of its code is here. Everything in this repository is written against the browser's own capture, canvas and extension APIs, which is why Studio can stay MIT.
 
 ## Licence
 
