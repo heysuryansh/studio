@@ -59,8 +59,9 @@ export default function Home() {
         <section className="engines">
           <h3>Run the real engines</h3>
           <p>
-            Recording a live product needs a browser that Studio can drive, which a web page cannot do. The engines run inside a coding agent.
-            In Claude Code:
+            Driving a live product needs a browser the agent can steer, speak over and check, which a web page cannot do.
+            Product Studio films a workflow wide, square, vertical or inside a drawn phone, and can hand you a silent cut
+            to approve before anything is voiced. The engines run inside a coding agent. In Claude Code:
           </p>
           <div className="cmds">
             <div>
