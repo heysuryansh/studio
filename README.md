@@ -1,20 +1,31 @@
+<div align="center">
+
 # Studio
 
-[![Studio: one sentence in, one video out](docs/banner.png)](https://heysuryansh.github.io/studio/)
+**A sentence in. A checked, finished video out.**
 
-**A sentence in. A checked, finished video out.** 🎬
+Make a reel from a few lines of script, or record your screen and walk through<br>
+your own product. It all runs in your browser.
 
-Studio makes short videos in your browser. Write a few lines and get a finished reel, or record your screen and walk through your own product. No sign-up, no install, no key, nothing uploaded.
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-1f6feb)](LICENSE)
+![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-1f6feb)
+![No sign-up, no key](https://img.shields.io/badge/no%20sign--up-no%20key-1f6feb)
 
-### [Try it now →](https://heysuryansh.github.io/studio/)
+[Try it now](https://heysuryansh.github.io/studio/) · [Case study](https://heysuryansh.github.io/studio/#/play/Main) · [Record your screen](https://heysuryansh.github.io/studio/#/record) · [Companion extension](extension)
+
+[<img src="docs/banner.png" alt="Studio: one sentence in, one video out" width="720">](https://heysuryansh.github.io/studio/)
 
 <!--
   Demo loop goes here once recorded:
-  ![Studio in use](docs/demo.gif)
+  <img src="docs/demo.gif" alt="Studio in use" width="720">
   Record it with Studio itself at #/record, 10 to 15 seconds, silent, 1200 px wide, under 8 MB.
   Show: type a script, pick a caption style by eye, download. Then drop the file in docs/ and
   uncomment the line above.
 -->
+
+<sub>No sign-up, no install, no key, nothing uploaded.</sub>
+
+</div>
 
 
 ## Features
@@ -71,7 +82,15 @@ A web page is not allowed to draw on another page, hide part of it, or follow yo
 
 ## Run the real engines
 
-Both engines are free and open source, and run inside Claude Code.
+Both engines are free and open source, and run inside Claude Code. They do what a web page
+cannot: drive your real product, speak, and check the result before handing it over.
+
+Product Studio, at 1.10.0, records a workflow in your product and returns a narrated video, a
+help article, a slide deck, a GIF and a thumbnail from the same recording. It films wide,
+square, vertical, or inside a drawn phone with taps and swipes, and it can hand you a silent
+cut first so you approve the pictures before a word is voiced. Its
+[guide](https://github.com/heysuryansh/product-studio/blob/main/docs/guide.md) lists what you
+can ask for.
 
 ```
 /plugin marketplace add heysuryansh/product-studio
