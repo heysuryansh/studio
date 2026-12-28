@@ -37,11 +37,13 @@ You can also link straight to a video in progress: `https://heysuryansh.github.i
 
 ## Features
 
-🎬 **Make a reel** from a few lines: timed scenes, 9 caption styles, 5 colour grades, MP4 at 1080 px
+🎬 **Make a reel** from a few lines: timed scenes, 9 caption styles, 5 colour grades, always an MP4, at 1080p or 2K
+
+✂️ **Or start from your footage.** Add up to 60 clips at once, then trim, speed up or slow down, cut and reorder them. One line can run across several clips
 
 🔠 **No pictures needed.** Big type fills the frame with your words, or add your own photos and clips
 
-🎵 **Add a voiceover or music**, recorded in the page or from a file
+🎵 **Add a voiceover and music.** Studio finds the pauses in the voice and moves every cut and caption to where its line is said, in any language
 
 🎥 **Record** your whole screen, one window, one tab, a dragged area, or just your camera
 
@@ -51,7 +53,7 @@ You can also link straight to a video in progress: `https://heysuryansh.github.i
 
 ⏱️ **Set a countdown, pause mid-way, or have it stop by itself** after a set number of minutes
 
-✂️ **Get the file straight away** as MP4, or WebM where a browser cannot write MP4
+📥 **Get a recording straight away** as MP4, or WebM where a browser cannot record MP4
 
 💾 **Save to your own Google Drive** and get a link to share, when the site is built with a Google client ID
 
@@ -67,7 +69,7 @@ You can also link straight to a video in progress: `https://heysuryansh.github.i
 
 |  | What you get | How real is it |
 | --- | --- | --- |
-| **Make a reel** | Write a script, get timed scenes, pick pictures, choose from 9 caption styles and 5 colour grades, download the video (MP4, 1080 px), cover image, captions file, post text and picture credits | **Real.** The video is made on your device |
+| **Make a reel** | Write a script or drop in clips, trim them, add a voice and music, choose from 9 caption styles and 5 colour grades, download the video (MP4, 1080p or 2K), cover image, captions file, post text and picture credits | **Real.** The video is made on your device |
 | **Record my screen** | Screen, window, tab, area or camera, with microphone and page sound, countdown, pause, auto-stop, camera circle, then download or save to Drive | **Real.** The recording is made on your device |
 | **Play the product** | Every designed screen, desktop and mobile, clickable from start to finish | **Prototype** with sample content |
 | **Agentic product demo** | The designed flow where Studio signs in, walks your product and records it for you | **Prototype.** Driving a live product needs the real engine below |
@@ -142,9 +144,10 @@ Visitors sign in to their own Google account in Google's own window. Studio neve
 ## Known limits
 
 - Studio does not write the script for you. You type the lines.
-- A reel is silent unless you add a voiceover or music. With sound, it is recorded in real time and some browsers save WebM.
-- MP4 export needs a current Chrome, Edge or Safari. Other browsers fall back to a WebM recording made in real time.
-- Captions are timed evenly across each scene, not to speech.
+- Making a reel needs a browser that can encode H.264 video: a current Chrome, Edge or Safari.
+- iPhone clips are usually HEVC. Safari and Chrome on a Mac can open them; some other browsers cannot, and Studio names any clip it had to skip.
+- Matching to the voice listens for pauses, it does not recognise words. It expects the lines to be said in order. Loud music under the voice can mislead it, so there is a tap-along option.
+- Up to 60 scenes in a video. The project lives in the open tab, so finish and download before you close it.
 - Screen recording needs a computer. No mobile browser allows it, and Chrome and Edge only offer page sound when you share a tab.
 - Hold to talk only hears the key while the Studio tab is in front, so the recording bar has a hold button too.
 
@@ -157,7 +160,11 @@ npm run dev
 
 `npm run build` compiles the design screens in `screens/` into React (see `tools/compile-screens.mjs`) and builds the site into `dist/`.
 
-`npm test` runs the recording engine against stand-in browser APIs: what ends a recording, when the microphone is live, where a chosen area lands, and what happens when a browser refuses page sound. No screen needed, no dependencies added.
+`npm test` checks two things without a screen. The recording engine runs against stand-in browser APIs: what ends a recording, when the microphone is live, where a chosen area lands. The editor's arithmetic runs on made-up clips and voices: trims stay inside their clip, clips spread over lines in order, and each spoken line is found where it was said.
+
+## Built with
+
+[Mediabunny](https://mediabunny.dev) (MPL-2.0) reads clips and writes the MP4. Where a browser has no AAC sound encoder of its own, its companion [`@mediabunny/aac-encoder`](https://www.npmjs.com/package/@mediabunny/aac-encoder), built from FFmpeg, is loaded for that one job.
 
 
 
