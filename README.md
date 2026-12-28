@@ -30,7 +30,7 @@ Each video came straight out of the app. Click one to start with its words.
 ## How it works
 
 1. **Type.** Write what the video should say. A new line is a new scene, and the preview plays it as you go.
-2. **Look it over.** Every scene is listed. Change a line, add a picture, or pick another caption style by eye.
+2. **Look it over.** It opens on a timeline. Tap a word to change it, a clip to trim it, or the mark between two clips to pick a transition.
 3. **Download.** Studio checks that every caption fits, then hands you the video, a cover image, captions and post text.
 
 You can also link straight to a video in progress: `https://heysuryansh.github.io/studio/#/make?say=Your%20words%20here`
@@ -39,7 +39,13 @@ You can also link straight to a video in progress: `https://heysuryansh.github.i
 
 🎬 **Make a reel** from a few lines: timed scenes, 9 caption styles, 5 colour grades, always an MP4, at 1080p or 2K
 
-✂️ **Or start from your footage.** Add up to 60 clips at once, then trim, speed up or slow down, cut and reorder them. One line can run across several clips
+✂️ **Or start from your footage.** Add up to 60 clips at once and edit them on a timeline: trim, split, slip, speed, volume, fades, reorder, undo. One line can run across several clips
+
+🎞️ **Eight transitions, picked by eye** on your own pictures: Fade, Zoom, Whip, Spin, Slide, Flash, Light leak and Glitch. None of them changes the length of the video
+
+💬 **Text anywhere.** Drag a line or a quote onto the picture, for the whole video or part of it
+
+📱 **Works on a phone.** The picture stays in view while you use every tool
 
 🔠 **No pictures needed.** Big type fills the frame with your words, or add your own photos and clips
 
@@ -80,11 +86,11 @@ The prototype screens say "Prototype · sample content" at the top so nobody mis
 
 Six choices shape the product. Each one came with something I said no to.
 
-1. **The plan is the interface.** The main screen is the numbered scene plan: read it, change a line, approve. _Said no to_ a timeline editor and a chat-only app.
+1. **The script is the interface, and the timeline serves it.** Words become scenes, and cuts follow the voice. I first said no to a timeline and shipped a list of scenes instead. Cutting real reels on a phone changed my mind: you cannot judge a cut you cannot see in time. _Still said no to_ a wall of tools and a chat-only app.
 2. **Choose by eye, never by name.** Every caption style, look and transition is a live tile on your own frame. _Said no to_ a dropdown of style names.
 3. **A refusal is a feature.** Each check is shown, a failure is explained in one line, and the fix happens in view. _Said no to_ a silent auto-fix.
 4. **You sign in, the agent never does.** The hand-off has its own screen, with a plain line on what the agent will and will not touch. _Said no to_ saving a login to make it faster.
-5. **The phone decides, the desktop makes.** The phone is built for the seconds it takes to approve a plan. _Said no to_ a full editor squeezed onto a phone.
+5. **One tool at a time on a phone.** Tap something and only its tools appear; a tool may cover the tracks but never the picture. This replaces an earlier choice that the phone should only approve plans. _Said no to_ shrinking the desktop layout to fit.
 6. **Blue means the agent.** Blue is only the agent acting or proposing, ink is yours, amber is a gap, green is a passed check. _Said no to_ a dark, cinematic editor theme.
 
 [Read the full case study →](https://heysuryansh.vercel.app/work/studio.html) It covers the problem, the motion rules, the visual system and what I would test next.
@@ -147,6 +153,8 @@ Visitors sign in to their own Google account in Google's own window. Studio neve
 - Making a reel needs a browser that can encode H.264 video: a current Chrome, Edge or Safari.
 - iPhone clips are usually HEVC. Safari and Chrome on a Mac can open them; some other browsers cannot, and Studio names any clip it had to skip.
 - Matching to the voice listens for pauses, it does not recognise words. It expects the lines to be said in order. Loud music under the voice can mislead it, so there is a tap-along option.
+- Transitions other than Fade are drawn in the browser, so an older phone may drop frames in the preview. The finished video does not.
+- No song library. Add a file you have the rights to, or add the song in the app you post to.
 - Up to 60 scenes in a video. The project lives in the open tab, so finish and download before you close it.
 - Screen recording needs a computer. No mobile browser allows it, and Chrome and Edge only offer page sound when you share a tab.
 - Hold to talk only hears the key while the Studio tab is in front, so the recording bar has a hold button too.
@@ -160,7 +168,7 @@ npm run dev
 
 `npm run build` compiles the design screens in `screens/` into React (see `tools/compile-screens.mjs`) and builds the site into `dist/`.
 
-`npm test` checks two things without a screen. The recording engine runs against stand-in browser APIs: what ends a recording, when the microphone is live, where a chosen area lands. The editor's arithmetic runs on made-up clips and voices: trims stay inside their clip, clips spread over lines in order, and each spoken line is found where it was said.
+`npm test` checks two things without a screen. The recording engine runs against stand-in browser APIs: what ends a recording, when the microphone is live, where a chosen area lands. The editor's arithmetic runs on made-up clips and voices: trims stay inside their clip, transitions never change the length, moving and deleting clips keeps the words, clips spread over lines in order, and each spoken line is found where it was said.
 
 ## Built with
 

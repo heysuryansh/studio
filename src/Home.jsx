@@ -101,8 +101,8 @@ const ASKED = [
   ['Does anything leave my device?', <>Your words, pictures and finished video stay in your browser. If you search for a free picture, only the search words go to Wikimedia Commons. The page loads its fonts from Google Fonts.</>],
   ['How long does it take?', <>A words-only video is usually ready in seconds. Footage takes longer, and it depends on your device.</>],
   ['Can it write the script for me?', <>Not yet. You write the lines, and Studio handles the scenes, the timing and the type.</>],
-  ['Can I edit my own footage?', <>Yes. Add up to 60 clips at once, then trim, speed up, slow down, cut and reorder them. One line of words can run across several clips.</>],
-  ['Can I add a voice or music?', <>Yes, under Look. Record a voiceover or add a file, and Studio moves the cuts and captions to where each line is said. Music and clip sound dip while the voice speaks.</>],
+  ['Can I edit my own footage?', <>Yes. Add up to 60 clips at once, then trim, split, speed up and reorder them on a timeline, with eight transitions, text you can place anywhere, and undo. It works on a phone too.</>],
+  ['Can I add a voice or music?', <>Yes. Record a voiceover or add a file, and Studio moves the cuts and captions to where each line is said. Music and clip sound dip while the voice speaks.</>],
   ['Which browsers work?', <>Making a video needs a current Chrome, Edge or Safari, and it is always an MP4. iPhone clips open best in Safari, or in Chrome on a Mac. Recording your screen needs a computer.</>]
 ];
 
@@ -152,7 +152,7 @@ export default function Home() {
           <h2>Three steps, one of them typing</h2>
           <ol className="steps">
             <li><b>Type</b><span>Write what the video should say. A new line is a new scene, and the preview plays it as you go.</span></li>
-            <li><b>Look it over</b><span>Every scene is listed. Change a line, add a picture, or pick another caption style by eye.</span></li>
+            <li><b>Look it over</b><span>It opens on a timeline. Tap a word to change it, a clip to trim it, or the mark between two clips to pick a transition.</span></li>
             <li><b>Download</b><span>Studio checks that every caption fits, then hands you the video, a cover, captions and post text.</span></li>
           </ol>
         </section>

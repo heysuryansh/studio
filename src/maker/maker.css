@@ -31,15 +31,9 @@
 .mk-ghost:disabled { opacity: .5; cursor: default; }
 .mk-link { background: none; border: 0; padding: 4px 0; font: 600 13px "Inter Tight", system-ui, sans-serif; color: #222222; cursor: pointer; }
 .mk-link:disabled { color: #A7A7A7; cursor: default; }
-.mk-del { margin-left: auto; color: #666666; }
 .mk-ai { margin-top: 32px; border-top: 1px solid #DEDEDE; padding-top: 18px; }
 .mk-ai summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .mk-ai p, .mk-fine { font-size: 13px; color: #666666; line-height: 1.55; }
-.mk-scenes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.mk-scenes > li { display: grid; grid-template-columns: 64px 1fr; gap: 14px; background: #fff; border: 1px solid #DEDEDE; border-radius: 14px; padding: 14px; }
-.mk-thumb { width: 64px; height: 96px; border-radius: 8px; background: #15171c center/cover; display: grid; place-items: end start; padding: 6px; box-sizing: border-box; }
-.mk-thumb b { background: #e8b84a; color: #222222; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
-.mk-sbody textarea { margin-top: 0 !important; }
 .mk-srow { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 10px; }
 .mk-dur { margin: 0 !important; display: flex !important; align-items: center; gap: 8px; font-weight: 500 !important; }
 .mk-dur input { width: 64px; padding: 6px 8px; border: 1px solid #DEDEDE; border-radius: 8px; font: 500 14px "Inter Tight", system-ui, sans-serif; }
@@ -62,7 +56,6 @@
 .mk-progress { position: relative; background: #fff; border: 1px solid #DEDEDE; border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; overflow: hidden; }
 .mk-progress div { position: absolute; inset: 0 auto 0 0; background: #EDEDED; transition: width .15s linear; }
 .mk-progress span, .mk-progress button { position: relative; font-size: 14px; font-weight: 600; }
-.mk-deliver { display: flex; flex-wrap: wrap; gap: 10px; }
 .mk-warn { color: #8a4b00; background: #fff6e5; border: 1px solid #f1d9a8; padding: 10px 14px; border-radius: 10px; font-size: 14px; margin-top: 16px; }
 .mk-side { position: sticky; top: 92px; }
 .mk-preview { background: #222222; border-radius: 22px; overflow: hidden; box-shadow: 0 20px 50px -20px rgba(11,27,43,.45); margin: 0 auto; }
@@ -82,19 +75,10 @@
 /* --- editorial system --- */
 .mk-primary, .mk-ghost, .mk-link { font-family: "Inter Tight", system-ui, sans-serif; }
 .mk-primary, .mk-ghost { border-radius: 8px; font-weight: 500; transition: color .3s, background .3s, border .3s; }
-.mk-scenes > li, .mk-checks, .mk-progress, .mk-warn { border-radius: 8px; }
 .mk-preview { border-radius: 14px; box-shadow: none; }
 
-.mk-audio { margin-top: 34px; border-top: 1px solid #DEDEDE; padding-top: 22px; }
-.mk-audio h2 { margin: 0 0 6px; font: 600 22px/1.2 "Inter Tight", system-ui, sans-serif; }
-.mk-audio-note { margin: 0 0 16px; color: #666; font-size: 13.5px; line-height: 1.5; }
-.mk-audio-card { background: #fff; border: 1px solid #DEDEDE; border-radius: 8px; padding: 14px; margin: 10px 0; }
-.mk-audio-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-.mk-audio-head b { color: #222; font-size: 14px; }
-.mk-audio-head span { color: #777; font-size: 12px; overflow-wrap: anywhere; }
 .mk-audio-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
 .mk-audio-actions .mk-ghost { padding: 8px 12px; font-size: 13px; }
-.mk-audio-player { display: block; width: 100%; height: 34px; margin-top: 12px; }
 .mk-audio-volume { display: grid !important; grid-template-columns: 100px 1fr 44px; gap: 10px; align-items: center; margin: 14px 0 0 !important; color: #555; font-size: 12px !important; }
 .mk-audio-volume input { width: 100%; accent-color: #222; }
 .mk-audio-volume span { text-align: right; font-variant-numeric: tabular-nums; }
@@ -116,40 +100,23 @@
 .mk-drop { margin-top: 32px; border: 1px dashed #A7A7A7; border-radius: 8px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: #fff; }
 .mk-drop h2 { margin: 0 0 4px; font: 600 18px/1.25 "Inter Tight", system-ui, sans-serif; }
 .mk-drop p { margin: 0; color: #666; font-size: 13.5px; line-height: 1.5; max-width: 46ch; }
-.mk-drop.over, .mk-scenes.over { outline: 2px solid #74BCFF; outline-offset: 4px; }
-.mk button.mk-thumb { border: 0; cursor: grab; }
-.mk-scenes > li.joined { margin-top: -13px; border-top-style: dashed; border-top-left-radius: 0; border-top-right-radius: 0; }
-.joined .mk-thumb { height: 48px; background-size: cover; } .joined .mk-srow { margin-top: 8px; }
-.mk-move { display: inline-flex; gap: 2px; margin-left: auto; } .mk-move .mk-link { min-width: 30px; min-height: 30px; font-size: 16px; }
+.mk-drop.over { outline: 2px solid #74BCFF; outline-offset: 4px; }
 .mk-srow .mk-del { margin-left: 0; }
-.mk-stale { margin: 0 0 16px; font-size: 14px; color: #555; }
 .mk-clip { margin-top: 14px; border-top: 1px solid #EDEDED; padding-top: 14px; }
 .mk-strip { position: relative; height: 64px; margin: 0 12px; touch-action: none; user-select: none; }
 .mk-stills { position: absolute; inset: 0; display: flex; overflow: hidden; border-radius: 4px; background: #222; }
 .mk-stills img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; }
 .mk-off { position: absolute; top: 0; bottom: 0; background: rgba(248,248,248,.78); }
 .mk-keep { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 3px #74BCFF; cursor: grab; } .mk-keep:active { cursor: grabbing; }
-.mk-edge { position: absolute; top: -4px; bottom: -4px; width: 14px; padding: 0; border: 0; background: #74BCFF; cursor: ew-resize; touch-action: none; }
-.mk-edge.in { transform: translateX(-100%); border-radius: 5px 0 0 5px; } .mk-edge.out { border-radius: 0 5px 5px 0; }
-.mk-edge::before { content: ""; position: absolute; inset: 0 -12px; } .mk-edge.in::before { right: 0; } .mk-edge.out::before { left: 0; }
-.mk-edge::after { content: ""; position: absolute; left: 6px; top: 26px; bottom: 26px; width: 2px; background: #222; }
 .mk-clip .mk-fine { margin: 12px 0 0; }
 .mk .mk-dur select { width: auto; margin: 0; padding: 6px 8px; font-size: 14px; }
-.mk .mk-tick { white-space: nowrap; display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; } .mk .mk-tick input { width: auto; margin: 0; accent-color: #222; }
 .mk input[type=range] { padding: 0; border: 0; background: none; margin: 0; accent-color: #222; }
 .mk .mk-focus { grid-template-columns: 100px minmax(0, 260px) 44px; }
-.mk-play { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .mk-play .mk-ghost { padding: 8px 12px; font-size: 13px; min-width: 66px; }
-.mk-play input[type=range] { flex: 1; min-width: 0; width: auto; } .mk-clock { font-size: 12px; color: #666; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mk-player .mk-preview.s9x16 { max-height: calc(100vh - 200px); }
-.mk-follow { margin-top: 14px; border-top: 1px solid #EDEDED; padding-top: 4px; } .mk-follow .mk-primary { padding: 9px 14px; font-size: 13.5px; } .mk-follow .mk-primary:disabled { opacity: .5; }
 .mk-tap { margin-top: 14px; border: 1px solid #74BCFF; border-radius: 8px; padding: 6px 14px 14px; } .mk-tap .mk-primary { padding: 14px 32px; }
 .mk-tapline { margin: 4px 0 0; font: 600 20px/1.35 "Inter Tight", system-ui, sans-serif; color: #222; }
 .mk-size { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-@media (max-width: 900px) { .mk-player .mk-preview.s9x16 { max-height: 46vh; } .mk-player .mk-preview { max-width: 200px; } .mk-side:has(.mk-player) { max-width: none; width: 100%; } .mk-play .mk-ghost, .mk-srow .mk-link { min-height: 36px; } }
 /* on a phone the picture stays in view while a clip is trimmed */
 @media (max-width: 900px) {
-  .mk-bar { position: static; } .trimming .mk-side { position: sticky; top: 0; z-index: 4; background: #F8F8F8; padding: 10px 0; margin: 0 -16px; width: auto; padding-inline: 16px; border-bottom: 1px solid #DEDEDE; }
-  .trimming .mk-preview.s9x16 { max-height: 30vh; } .trimming .mk-scenes > li { scroll-margin-top: 42vh; }
-  .mk-go .mk-ghost { padding-inline: 14px; } .mk-scenes > li { padding: 12px; }
+  .mk-go .mk-ghost { padding-inline: 14px; }
 }
 @media (max-width: 900px) { .mk-side:has(.empty) { display: none; } }

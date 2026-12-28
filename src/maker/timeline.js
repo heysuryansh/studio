@@ -76,10 +76,45 @@ export function stretch(s, clip, dur) {
 }
 export const heldFor = (s, clip) => Math.max(0, r2(s.dur - (clip.duration - (s.in || 0)) / (s.speed || 1)));
 
-// Cut one clip scene in two at `lt` seconds. The second part carries on the same line.
+// Cut one scene in two at `lt` seconds. The second part carries on the same line.
 export function cut(s, lt, id) {
-  const a = clamp(lt, 0.2, s.dur - 0.2); if (s.dur < 0.4) return [s];
-  return [{ ...s, dur: r2(a) }, { ...s, id, text: '', title: '', join: true, times: undefined, in: r2(clipTime(s, a)), dur: r2(s.dur - a) }];
+  if (s.dur < 0.4) return [s];
+  const a = clamp(lt, 0.2, s.dur - 0.2);
+  return [{ ...s, dur: r2(a), fadeOut: 0 }, { ...s, id, text: '', title: '', join: true, times: undefined, via: null, fadeIn: 0, in: r2(clipTime(s, a)), dur: r2(s.dur - a) }];
+}
+
+// --- joins ---
+// How long the change from the scene before into scene k lasts. It sits half on each side of the
+// cut, so choosing one never changes the length of the video or moves the voice.
+export function joinSecs(plan, k) {
+  const s = plan.scenes[k], b = plan.scenes[k - 1];
+  return s?.via && b ? Math.min(s.viaSecs || 0.4, b.dur, s.dur) : 0;
+}
+// The change happening at time t, if any: { to, p } where p runs from 0 to 1.
+export function joinAt(plan, t) {
+  let c = 0;
+  for (let k = 1; k < plan.scenes.length; k++) {
+    c += plan.scenes[k - 1].dur; const d = joinSecs(plan, k);
+    if (d && t > c - d / 2 && t < c + d / 2) return { to: k, p: (t - c + d / 2) / d, at: c };
+    if (c - 5 > t) break;
+  }
+  return null;
+}
+
+// --- editing the list ---
+// Taking out the first clip of a line hands its words to the next clip, so the line lives on.
+export function removeScene(scenes, id) {
+  const i = scenes.findIndex(s => s.id === id), s = scenes[i], next = scenes[i + 1];
+  if (scenes.length < 2 || !s) return scenes;
+  return scenes.flatMap((x, k) => (k === i ? [] : k === i + 1 && next.join && !(s.join && i > 0) ? [{ ...x, text: s.text, title: s.title, join: false, times: undefined }] : [x])).map((x, k) => (k ? x : { ...x, join: false, via: null }));
+}
+// Moves a clip. When a line runs over several clips the words keep their place and only the
+// pictures swap; a clip that is a line of its own takes its words along.
+export function moveScene(scenes, from, to) {
+  if (from === to || !scenes[from] || !scenes[to]) return scenes;
+  const shared = k => scenes[k].join || scenes[k + 1]?.join, slots = scenes.some((_, k) => k >= Math.min(from, to) && k <= Math.max(from, to) && shared(k));
+  const out = [...scenes], [x] = out.splice(from, 1); out.splice(to, 0, x);
+  return out.map((s, k) => ({ ...s, ...(slots ? { text: scenes[k].text, title: scenes[k].title, join: scenes[k].join, times: undefined } : {}), via: k ? scenes[k].via : null, viaSecs: scenes[k].viaSecs }));
 }
 
 // Share clips out over the lines of a script, in order, so 28 clips and 10 lines just work.
@@ -102,3 +137,18 @@ export function spread(scenes, clips, make) {
 // Seconds before the first line with words. A matched voice waits this long.
 export const headOf = plan => { const l = lines(plan).find(x => x.text.trim()); return l ? l.start : 0; };
 export const startOf = (plan, i) => plan.scenes.slice(0, i).reduce((a, s) => a + s.dur, 0);
+
+// Loudness at `lt` seconds into something `dur` long that fades in and out.
+export const fadeAt = (lt, dur, fadeIn = 0, fadeOut = 0) => clamp(Math.min(fadeIn ? lt / fadeIn : 1, fadeOut ? (dur - lt) / fadeOut : 1), 0, 1);
+
+// Puts new words on an existing cut. The same number of lines keeps every trim and picture.
+// Otherwise clips are shared out over the new lines, keeping the moments already picked.
+export function reword(plan, media, fresh) {
+  const old = lines(plan).filter(l => l.text.trim()), said = fresh.filter(s => s.text.trim());
+  if (old.length && old.length === said.length) {
+    const words = new Map(old.map((l, k) => [l.first, said[k]]));
+    return plan.scenes.map((s, i) => { const n = words.get(i); return !n ? s : n.text === s.text && n.title === s.title ? s : { ...s, text: n.text, title: n.title, times: undefined, dur: isClip(media[s.media]) ? s.dur : Math.max(s.dur, n.dur) }; });
+  }
+  const kept = plan.scenes.filter(s => isClip(media[s.media]));
+  return kept.length ? spread(fresh, kept.map(s => ({ ...s, clip: media[s.media] })), ({ clip, ...s }) => ({ ...s, text: '', title: '', times: undefined })).slice(0, MAX_SCENES) : fresh;
+}

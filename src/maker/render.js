@@ -1,5 +1,6 @@
 // Draws one frame of a reel on a canvas. The preview and the exported file both use this.
-import { heldFor, isClip, lineAt, lines, total, wordPos, wordStart, words, sceneAt } from './timeline.js';
+import { drawTransition } from './transitions.js';
+import { joinAt, joinSecs, heldFor, isClip, lineAt, lines, total, wordPos, wordStart, words, sceneAt } from './timeline.js';
 export { total, words };
 
 export const FPS = 30;
@@ -231,31 +232,67 @@ function drawHeader(ctx, W, H, plan, s, i, lt, tone) {
   ctx.globalAlpha = 1;
 }
 
+// --- text boxes: free words placed anywhere, for as long as you like ---
+export const FONTS = {
+  Clean: s => `700 ${s}px ${FONT}`,
+  Serif: s => `italic 500 ${s}px "Playfair Display", Georgia, serif`,
+  Hand: s => `600 ${s}px Caveat, ${FONT}`
+};
+export const PAPERS = [['#ffffff', null], ['#222222', '#ffffff'], ['#ffffff', '#222222'], ['#33464f', '#b5dcec'], ['#3a2c12', '#f2d27a']]; // [words, box]
+export function layoutBox(ctx, W, H, b) {
+  const u = Math.min(W, H) / 1080, size = b.size * u, pad = size * (b.bg ? 0.55 : 0.2), maxW = W * 0.8 - pad * 2;
+  ctx.font = FONTS[b.font](size);
+  const rows = b.text.split('\n').flatMap(l => (l.trim() ? wrap(ctx, l, maxW) : [''])), lh = size * (b.font === 'Clean' ? 1.22 : 1.14);
+  const w = Math.max(size, ...rows.map(r => ctx.measureText(r).width)) + pad * 2, h = rows.length * lh + pad * 1.5;
+  return { rows, size, lh, w, h, x: b.x * W - w / 2, y: b.y * H - h / 2, pad };
+}
+export const boxShows = (b, t, dur) => t >= b.from && t < (b.to ?? dur + 1);
+function drawBox(ctx, W, H, b, t, dur) {
+  if (!b.text.trim() || !boxShows(b, t, dur)) return;
+  const L = layoutBox(ctx, W, H, b);
+  ctx.globalAlpha = b.from > 0 ? ease((t - b.from) / 0.25) : 1;
+  if (b.bg) { ctx.fillStyle = b.bg; ctx.fillRect(L.x, L.y, L.w, L.h); } else { ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = L.size * 0.25; }
+  ctx.fillStyle = b.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  L.rows.forEach((r, i) => ctx.fillText(r, L.x + L.w / 2, L.y + L.pad * 0.75 + (i + 0.52) * L.lh));
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+}
+
+// Two spare canvases per output, so each side of a transition is painted and graded once.
+const spare = new WeakMap();
+function layers(canvas) {
+  let two = spare.get(canvas); if (!two) { two = [0, 1].map(() => document.createElement('canvas')); spare.set(canvas, two); }
+  for (const c of two) if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; }
+  return two;
+}
+
 // Draws the frame for time t (seconds). media maps id -> image or clip.
 // A clip's current picture comes in through `frames`: { [scene id]: anything drawable }.
 export function drawFrame(ctx, plan, media, t, frames = {}) {
   const { width: W, height: H } = ctx.canvas;
-  const { i, s, lt } = sceneAt(plan, t), line = lineAt(plan, i), said = t - line.start;
-  const p = lt / s.dur, shot = x => { const m = media[x.media]; return isClip(m) ? frames[x.id] || m.poster : m; };
+  const { i, s, lt, start } = sceneAt(plan, t), line = lineAt(plan, i), said = t - line.start;
+  const shot = x => { const m = media[x.media]; return isClip(m) ? frames[x.id] || m.poster : m; };
+  const filter = LOOKS[plan.look] || 'none', img = shot(s), clip = isClip(media[s.media]);
+  // one scene's picture, or its flat colour, filling the frame
+  const paint = (c, k, at) => {
+    const x = plan.scenes[k], pic = shot(x);
+    if (!pic) { c.fillStyle = wordScene(plan, k).bg; c.fillRect(0, 0, W, H); return; }
+    c.fillStyle = INK; c.fillRect(0, 0, W, H);
+    if ('filter' in c) c.filter = filter;
+    drawPicture(c, W, H, pic, x, at / x.dur, 1, isClip(media[x.media]));
+    if ('filter' in c) c.filter = 'none';
+  };
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 1; ctx.filter = 'none';
-  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
-  const img = shot(s), clip = isClip(media[s.media]);
-  const filter = LOOKS[plan.look] || 'none';
-  if ('filter' in ctx) ctx.filter = filter;
-  if (img) drawPicture(ctx, W, H, img, s, p, 1, clip);
-  else {
-    if ('filter' in ctx) ctx.filter = 'none';
-    // the new colour rises over the last one, so the cut reads as a page turning
-    const up = i > 0 && !media[plan.scenes[i - 1].media] ? ease(lt / 0.32) : 1;
-    ctx.fillStyle = up < 1 ? wordScene(plan, i - 1).bg : wordScene(plan, i).bg; ctx.fillRect(0, 0, W, H);
-    if (up < 1) { ctx.fillStyle = wordScene(plan, i).bg; ctx.fillRect(0, H * (1 - up), W, H * up); }
-  }
-  // short crossfade from the previous scene
-  if (i > 0 && lt < 0.3 && plan.between !== 'Cut') {
-    const prev = plan.scenes[i - 1], pi = shot(prev);
-    if (pi) { if ('filter' in ctx) ctx.filter = filter; drawPicture(ctx, W, H, pi, prev, 1, 1 - lt / 0.3, isClip(media[prev.media])); }
-  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if ('filter' in ctx) ctx.filter = 'none';
+  const bare = k => !shot(plan.scenes[k]), j = joinAt(plan, t);
+  if (s.via === 'Fade' && i && bare(i) && bare(i - 1) && lt < 0.32) {
+    // between two words-only scenes the new colour rises over the last one, like a page turning
+    const up = ease(lt / 0.32); paint(ctx, i - 1, 0);
+    ctx.fillStyle = wordScene(plan, i).bg; ctx.fillRect(0, H * (1 - up), W, H * up);
+  } else if (j && !(plan.scenes[j.to].via === 'Fade' && bare(j.to) && bare(j.to - 1))) {
+    const [A, B] = layers(ctx.canvas), a = plan.scenes[j.to - 1];
+    paint(A.getContext('2d'), j.to - 1, t - j.at + a.dur); paint(B.getContext('2d'), j.to, t - j.at);
+    drawTransition(ctx, plan.scenes[j.to].via, A, B, j.p, joinSecs(plan, j.to));
+  } else paint(ctx, i, t - start);
   if ('filter' in ctx) ctx.filter = 'none';
   const big = plan.caption === 'Big type';
   if (img && big && line.text.trim()) { ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, W, H); }
@@ -280,6 +317,7 @@ export function drawFrame(ctx, plan, media, t, frames = {}) {
   // the title stays up for the whole line, even when the line runs across several cuts
   drawHeader(ctx, W, H, plan, head, i, said, img ? { fg: '#ffffff', hi: plan.accent } : wordScene(plan, i));
   if (big) drawBig(ctx, W, H, plan, line, title, i, said, !!img); else drawCaption(ctx, W, H, plan, line, said);
+  const dur = total(plan); for (const b of plan.boxes || []) drawBox(ctx, W, H, b, t, dur);
 }
 
 // The checks Studio can really measure in a browser. Each returns { name, ok, note }.
@@ -302,6 +340,11 @@ export function runChecks(plan, media, credits, voice = null, delay = 0) {
     }
     if (!l.times && words(l.text).length / l.dur > 4.2) fast.push(l.first + 1);
   }
+  for (const b of plan.boxes || []) {
+    if (!b.text.trim()) continue; const L = layoutBox(c, W, H, b);
+    if (L.x < 0 || L.x + L.w > W || L.h > H * 0.8) fits = false;
+    if (L.y < H * safe.top * 0.6 || L.y + L.h > H * (1 - safe.bottom)) clear = false;
+  }
   plan.scenes.forEach((s, i) => {
     const m = media[s.media];
     if (isClip(m)) { if (heldFor(s, m) > 0.05) held.push(i + 1); } else if (m && s.dur > 5.5) slow.push(i + 1);
@@ -312,8 +355,8 @@ export function runChecks(plan, media, credits, voice = null, delay = 0) {
     big && noPic.length
       ? { name: 'Every scene fills the frame', ok: true, note: noPic.length === plan.scenes.length ? 'Words only, set in large type.' : `Scene ${list(noPic)}: words only, set in large type.` }
       : { name: 'Every scene has a picture', ok: !noPic.length, note: noPic.length ? `Scene ${list(noPic)}: plain backdrop. Big type looks better without pictures.` : '' },
-    { name: 'Every caption fits on the frame', ok: fits, note: fits ? '' : 'A word is too long for this caption style. Try another style.' },
-    { name: 'Clear of app buttons', ok: clear, note: clear ? '' : 'A caption reaches into the strips where apps draw their buttons.' },
+    { name: 'Every caption fits on the frame', ok: fits, note: fits ? '' : 'Some words run off the frame. Try a smaller size or another caption style.' },
+    { name: 'Clear of app buttons', ok: clear, note: clear ? '' : 'Some words reach into the strips where apps draw their buttons.' },
     { name: 'Each line has time to be read', ok: !fast.length, note: fast.length ? `Scene ${list(fast)}: goes by quickly. Give it longer or trim the line.` : '' },
     clips
       ? { name: 'Every clip lasts its whole scene', ok: !held.length, note: held.length ? `Scene ${list(held)}: the clip ends early, so its last frame is held.` : '' }
@@ -340,5 +383,5 @@ export function srt(plan) {
 }
 
 export async function loadFonts() {
-  try { await Promise.all(['800 64px Inter', '700 64px Inter', '500 64px Inter'].map(f => document.fonts.load(f))); } catch { /* falls back to the system font */ }
+  try { await Promise.all(['800 64px Inter', '700 64px Inter', '500 64px Inter', ...Object.values(FONTS).map(f => f(64))].map(f => document.fonts.load(f))); } catch { /* falls back to the system font */ }
 }
