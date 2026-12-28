@@ -111,3 +111,45 @@
 .mk-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 22px; }
 .mk-go .mk-primary { background: #74BCFF; border-color: #74BCFF; color: #222; font-weight: 600; } .mk-go .mk-primary:hover { background: #93CBFF; }
 @media (max-width: 900px) { .mk-go { position: sticky; bottom: 0; z-index: 5; margin: 12px -16px; padding: 12px 16px; background: #F8F8F8; border-block: 1px solid #DEDEDE; } .mk-go .mk-primary { flex: 1; } .mk-side { max-width: 200px; } }
+
+/* --- clips --- */
+.mk-drop { margin-top: 32px; border: 1px dashed #A7A7A7; border-radius: 8px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: #fff; }
+.mk-drop h2 { margin: 0 0 4px; font: 600 18px/1.25 "Inter Tight", system-ui, sans-serif; }
+.mk-drop p { margin: 0; color: #666; font-size: 13.5px; line-height: 1.5; max-width: 46ch; }
+.mk-drop.over, .mk-scenes.over { outline: 2px solid #74BCFF; outline-offset: 4px; }
+.mk button.mk-thumb { border: 0; cursor: grab; }
+.mk-scenes > li.joined { margin-top: -13px; border-top-style: dashed; border-top-left-radius: 0; border-top-right-radius: 0; }
+.joined .mk-thumb { height: 48px; background-size: cover; } .joined .mk-srow { margin-top: 8px; }
+.mk-move { display: inline-flex; gap: 2px; margin-left: auto; } .mk-move .mk-link { min-width: 30px; min-height: 30px; font-size: 16px; }
+.mk-srow .mk-del { margin-left: 0; }
+.mk-stale { margin: 0 0 16px; font-size: 14px; color: #555; }
+.mk-clip { margin-top: 14px; border-top: 1px solid #EDEDED; padding-top: 14px; }
+.mk-strip { position: relative; height: 64px; margin: 0 12px; touch-action: none; user-select: none; }
+.mk-stills { position: absolute; inset: 0; display: flex; overflow: hidden; border-radius: 4px; background: #222; }
+.mk-stills img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; }
+.mk-off { position: absolute; top: 0; bottom: 0; background: rgba(248,248,248,.78); }
+.mk-keep { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 3px #74BCFF; cursor: grab; } .mk-keep:active { cursor: grabbing; }
+.mk-edge { position: absolute; top: -4px; bottom: -4px; width: 14px; padding: 0; border: 0; background: #74BCFF; cursor: ew-resize; touch-action: none; }
+.mk-edge.in { transform: translateX(-100%); border-radius: 5px 0 0 5px; } .mk-edge.out { border-radius: 0 5px 5px 0; }
+.mk-edge::before { content: ""; position: absolute; inset: 0 -12px; } .mk-edge.in::before { right: 0; } .mk-edge.out::before { left: 0; }
+.mk-edge::after { content: ""; position: absolute; left: 6px; top: 26px; bottom: 26px; width: 2px; background: #222; }
+.mk-clip .mk-fine { margin: 12px 0 0; }
+.mk .mk-dur select { width: auto; margin: 0; padding: 6px 8px; font-size: 14px; }
+.mk .mk-tick { white-space: nowrap; display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; } .mk .mk-tick input { width: auto; margin: 0; accent-color: #222; }
+.mk input[type=range] { padding: 0; border: 0; background: none; margin: 0; accent-color: #222; }
+.mk .mk-focus { grid-template-columns: 100px minmax(0, 260px) 44px; }
+.mk-play { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .mk-play .mk-ghost { padding: 8px 12px; font-size: 13px; min-width: 66px; }
+.mk-play input[type=range] { flex: 1; min-width: 0; width: auto; } .mk-clock { font-size: 12px; color: #666; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-player .mk-preview.s9x16 { max-height: calc(100vh - 200px); }
+.mk-follow { margin-top: 14px; border-top: 1px solid #EDEDED; padding-top: 4px; } .mk-follow .mk-primary { padding: 9px 14px; font-size: 13.5px; } .mk-follow .mk-primary:disabled { opacity: .5; }
+.mk-tap { margin-top: 14px; border: 1px solid #74BCFF; border-radius: 8px; padding: 6px 14px 14px; } .mk-tap .mk-primary { padding: 14px 32px; }
+.mk-tapline { margin: 4px 0 0; font: 600 20px/1.35 "Inter Tight", system-ui, sans-serif; color: #222; }
+.mk-size { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+@media (max-width: 900px) { .mk-player .mk-preview.s9x16 { max-height: 46vh; } .mk-player .mk-preview { max-width: 200px; } .mk-side:has(.mk-player) { max-width: none; width: 100%; } .mk-play .mk-ghost, .mk-srow .mk-link { min-height: 36px; } }
+/* on a phone the picture stays in view while a clip is trimmed */
+@media (max-width: 900px) {
+  .mk-bar { position: static; } .trimming .mk-side { position: sticky; top: 0; z-index: 4; background: #F8F8F8; padding: 10px 0; margin: 0 -16px; width: auto; padding-inline: 16px; border-bottom: 1px solid #DEDEDE; }
+  .trimming .mk-preview.s9x16 { max-height: 30vh; } .trimming .mk-scenes > li { scroll-margin-top: 42vh; }
+  .mk-go .mk-ghost { padding-inline: 14px; } .mk-scenes > li { padding: 12px; }
+}
+@media (max-width: 900px) { .mk-side:has(.empty) { display: none; } }

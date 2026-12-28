@@ -1,6 +1,6 @@
-// Draws a reel frame by frame on a canvas and exports it as a video file.
-// Everything here runs in the visitor's browser; nothing is uploaded.
-import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
+// Draws one frame of a reel on a canvas. The preview and the exported file both use this.
+import { heldFor, isClip, lineAt, lines, total, wordPos, wordStart, words, sceneAt } from './timeline.js';
+export { total, words };
 
 export const FPS = 30;
 export const SHAPES = { '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080] };
@@ -20,9 +20,6 @@ const MOTIONS = ['Zoom in', 'Pan right', 'Zoom out', 'Pan left'];
 export const motionFor = i => MOTIONS[i % MOTIONS.length];
 const FONT = 'Inter, system-ui, sans-serif';
 
-export const total = plan => plan.scenes.reduce((a, s) => a + s.dur, 0);
-export const words = text => text.trim().split(/\s+/).filter(Boolean);
-
 // Captions are shown a few words at a time. Returns [[word, word, ...], ...]
 export function chunks(text) {
   const out = []; let cur = [];
@@ -34,29 +31,24 @@ export function chunks(text) {
   return out;
 }
 
-function sceneAt(plan, t) {
-  let start = 0;
-  for (let i = 0; i < plan.scenes.length; i++) {
-    const s = plan.scenes[i];
-    if (t < start + s.dur || i === plan.scenes.length - 1) return { i, s, lt: Math.max(0, t - start) };
-    start += s.dur;
-  }
-}
-
 const ease = p => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
 
-function drawPicture(ctx, W, H, img, motion, p, alpha) {
-  if (!img) return;
-  const source = img.video || img;
-  let scale = 1.1, dx = 0;
-  if (motion === 'Zoom in') scale = 1 + 0.12 * p;
-  else if (motion === 'Zoom out') scale = 1.12 - 0.12 * p;
-  else if (motion === 'Pan right') dx = (p - 0.5) * 0.08;
-  else if (motion === 'Pan left') dx = (0.5 - p) * 0.08;
+// Fills the frame with a picture or a clip. Pictures drift slowly; clips have their own movement.
+// `focus` (0 to 1) says which part to keep when the shape is cropped.
+function drawPicture(ctx, W, H, source, s, p, alpha, still) {
+  if (!source) return;
+  let scale = still ? 1 : 1.1, dx = 0;
+  if (!still) {
+    if (s.motion === 'Zoom in') scale = 1 + 0.12 * p;
+    else if (s.motion === 'Zoom out') scale = 1.12 - 0.12 * p;
+    else if (s.motion === 'Pan right') dx = (p - 0.5) * 0.08;
+    else if (s.motion === 'Pan left') dx = (0.5 - p) * 0.08;
+  }
   const iw = source.videoWidth || source.naturalWidth || source.width, ih = source.videoHeight || source.naturalHeight || source.height;
-  const k = Math.max(W / iw, H / ih) * scale;
+  if (!iw || !ih) return;
+  const k = Math.max(W / iw, H / ih) * scale, f = still ? s.focus ?? 0.5 : 0.5;
   ctx.globalAlpha = alpha;
-  ctx.drawImage(source, (W - iw * k) / 2 + dx * W, (H - ih * k) / 2, iw * k, ih * k);
+  ctx.drawImage(source, (W - iw * k) * f + dx * W, (H - ih * k) * f, iw * k, ih * k);
   ctx.globalAlpha = 1;
 }
 
@@ -105,11 +97,11 @@ function layoutBig(ctx, W, H, shape, text, low) {
   return { size, lh, lines, x: W * side, y0, n: all.length, box: { x: W * side, y: y0, w: width, h }, fits: width <= maxW + 1 && h <= bottom - top + 1 };
 }
 
-function drawBig(ctx, W, H, plan, s, i, lt, hasPicture) {
-  if (!s.text.trim()) return;
-  const L = layoutBig(ctx, W, H, plan.shape, s.text, !!s.title);
+function drawBig(ctx, W, H, plan, line, title, i, lt, hasPicture) {
+  if (!line.text.trim()) return;
+  const L = layoutBig(ctx, W, H, plan.shape, line.text, title);
   const tone = hasPicture ? { fg: '#ffffff', hi: plan.accent } : wordScene(plan, i);
-  const speak = Math.max(0.5, s.dur - 0.7), at = (lt / speak) * L.n;
+  const at = wordPos(line, lt, 0.7);
   ctx.font = `800 ${L.size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   if (hasPicture) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = L.size * 0.22; }
   L.lines.forEach((line, li) => {
@@ -157,11 +149,12 @@ function layoutCaption(ctx, W, H, shape, style, chunk) {
   return { placed, size, weight, lh, box: { x: cx - boxW / 2 - pad, y: baseY - pad * 0.4, w: boxW + pad * 2, h: blockH + pad * 1.1 }, fits: boxW <= maxW + 1 && lines.length <= 2 };
 }
 
-function drawCaption(ctx, W, H, plan, s, lt) {
-  const cs = chunks(s.text); if (!cs.length) return;
-  const all = cs.flat();
-  const speak = Math.max(0.6, s.dur - 0.35);
-  const wi = Math.min(all.length - 1, Math.floor((lt / speak) * all.length));
+function drawCaption(ctx, W, H, plan, line, lt) {
+  const cs = chunks(line.text); if (!cs.length) return;
+  const all = cs.flat(), at = wordPos(line, lt);
+  // with the voice, a caption appears as its first word is said and leaves soon after the last
+  if (line.times && (lt < line.times[0] - 0.12 || lt > line.times[all.length] + 0.6)) return;
+  const wi = Math.max(0, Math.min(all.length - 1, Math.floor(at)));
   let seen = 0, ci = 0;
   for (; ci < cs.length; ci++) { if (wi < seen + cs[ci].length) break; seen += cs[ci].length; }
   ci = Math.min(ci, cs.length - 1);
@@ -169,7 +162,7 @@ function drawCaption(ctx, W, H, plan, s, lt) {
   const style = plan.caption, accent = plan.accent;
   const chunk = style === 'Pop' ? [cs[ci][Math.max(0, active)]] : cs[ci];
   const L = layoutCaption(ctx, W, H, plan.shape, style, chunk);
-  const wordStart = (wi / all.length) * speak, since = lt - wordStart;
+  const since = lt - wordStart(line, wi);
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
   ctx.font = `${L.weight} ${L.size}px ${FONT}`;
 
@@ -181,7 +174,7 @@ function drawCaption(ctx, W, H, plan, s, lt) {
   for (const it of L.placed) {
     const on = style === 'Pop' ? true : it.idx === active;
     if (style === 'Typewriter') {
-      const chars = Math.floor((lt - (seen / all.length) * speak) * 22);
+      const chars = Math.floor((lt - wordStart(line, seen)) * 22);
       const before = L.placed.filter(p => p.idx < it.idx).reduce((a, p) => a + p.word.length + 1, 0);
       const show = Math.max(0, Math.min(it.word.length, chars - before));
       ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = L.size * 0.25;
@@ -238,18 +231,19 @@ function drawHeader(ctx, W, H, plan, s, i, lt, tone) {
   ctx.globalAlpha = 1;
 }
 
-// Draws the frame for time t (seconds). media maps id -> image.
-export function drawFrame(ctx, plan, media, t) {
-  const [W, H] = SHAPES[plan.shape];
-  const { i, s, lt } = sceneAt(plan, t);
-  const p = lt / s.dur;
+// Draws the frame for time t (seconds). media maps id -> image or clip.
+// A clip's current picture comes in through `frames`: { [scene id]: anything drawable }.
+export function drawFrame(ctx, plan, media, t, frames = {}) {
+  const { width: W, height: H } = ctx.canvas;
+  const { i, s, lt } = sceneAt(plan, t), line = lineAt(plan, i), said = t - line.start;
+  const p = lt / s.dur, shot = x => { const m = media[x.media]; return isClip(m) ? frames[x.id] || m.poster : m; };
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.filter = 'none';
-  ctx.fillStyle = '#0b1b2b'; ctx.fillRect(0, 0, W, H);
-  const img = media[s.media];
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+  const img = shot(s), clip = isClip(media[s.media]);
   const filter = LOOKS[plan.look] || 'none';
   if ('filter' in ctx) ctx.filter = filter;
-  if (img) drawPicture(ctx, W, H, img, s.motion, p, 1);
+  if (img) drawPicture(ctx, W, H, img, s, p, 1, clip);
   else {
     if ('filter' in ctx) ctx.filter = 'none';
     // the new colour rises over the last one, so the cut reads as a page turning
@@ -258,62 +252,74 @@ export function drawFrame(ctx, plan, media, t) {
     if (up < 1) { ctx.fillStyle = wordScene(plan, i).bg; ctx.fillRect(0, H * (1 - up), W, H * up); }
   }
   // short crossfade from the previous scene
-  if (i > 0 && lt < 0.3) {
-    const prev = plan.scenes[i - 1], pi = media[prev.media];
-    if (pi) drawPicture(ctx, W, H, pi, prev.motion, 1, 1 - lt / 0.3);
+  if (i > 0 && lt < 0.3 && plan.between !== 'Cut') {
+    const prev = plan.scenes[i - 1], pi = shot(prev);
+    if (pi) { if ('filter' in ctx) ctx.filter = filter; drawPicture(ctx, W, H, pi, prev, 1, 1 - lt / 0.3, isClip(media[prev.media])); }
   }
   if ('filter' in ctx) ctx.filter = 'none';
   const big = plan.caption === 'Big type';
-  if (img && big) { ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, W, H); }
+  if (img && big && line.text.trim()) { ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, W, H); }
   // scrims keep text readable over any picture
-  if (img) {
-  const top = ctx.createLinearGradient(0, 0, 0, H * 0.34);
-  top.addColorStop(0, 'rgba(0,0,0,0.55)'); top.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = top; ctx.fillRect(0, 0, W, H * 0.34);
-  const bot = ctx.createLinearGradient(0, H * 0.5, 0, H);
-  bot.addColorStop(0, 'rgba(0,0,0,0)'); bot.addColorStop(1, 'rgba(0,0,0,0.6)');
-  ctx.fillStyle = bot; ctx.fillRect(0, H * 0.5, W, H * 0.5);
-  if (plan.look === 'Cinematic') {
+  const head = plan.scenes[line.first], title = !!head.title;
+  if (img && (!clip || title || plan.handle)) {
+    const top = ctx.createLinearGradient(0, 0, 0, H * 0.34);
+    top.addColorStop(0, 'rgba(0,0,0,0.55)'); top.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = top; ctx.fillRect(0, 0, W, H * 0.34);
+  }
+  // footage is shaded less than pictures, and only while there are words over it
+  if (img && (!clip || line.text.trim())) {
+    const bot = ctx.createLinearGradient(0, H * 0.5, 0, H);
+    bot.addColorStop(0, 'rgba(0,0,0,0)'); bot.addColorStop(1, `rgba(0,0,0,${clip ? 0.35 : 0.6})`);
+    ctx.fillStyle = bot; ctx.fillRect(0, H * 0.5, W, H * 0.5);
+  }
+  if (img && plan.look === 'Cinematic') {
     const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
     v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.5)');
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   }
-  }
-  drawHeader(ctx, W, H, plan, s, i, lt, img ? { fg: '#ffffff', hi: plan.accent } : wordScene(plan, i));
-  if (big) drawBig(ctx, W, H, plan, s, i, lt, !!img); else drawCaption(ctx, W, H, plan, s, lt);
+  // the title stays up for the whole line, even when the line runs across several cuts
+  drawHeader(ctx, W, H, plan, head, i, said, img ? { fg: '#ffffff', hi: plan.accent } : wordScene(plan, i));
+  if (big) drawBig(ctx, W, H, plan, line, title, i, said, !!img); else drawCaption(ctx, W, H, plan, line, said);
 }
 
 // The checks Studio can really measure in a browser. Each returns { name, ok, note }.
-export function runChecks(plan, media, credits) {
+export function runChecks(plan, media, credits, voice = null, delay = 0) {
   const [W, H] = SHAPES[plan.shape];
   const c = document.createElement('canvas').getContext('2d');
-  const safe = SAFE[plan.shape];
+  const safe = SAFE[plan.shape], big = plan.caption === 'Big type';
+  const list = a => (a.length > 6 ? a.slice(0, 6).join(', ') + ` and ${a.length - 6} more` : a.join(', '));
   const noPic = plan.scenes.map((s, i) => (media[s.media] ? 0 : i + 1)).filter(Boolean);
-  let clear = true, fits = true; const fast = [], slow = [];
-  const big = plan.caption === 'Big type';
-  plan.scenes.forEach((s, i) => {
+  let clear = true, fits = true; const fast = [], slow = [], held = [];
+  for (const l of lines(plan)) {
     if (big) {
-      const L = layoutBig(c, W, H, plan.shape, s.text, !!s.title);
+      const L = layoutBig(c, W, H, plan.shape, l.text, !!plan.scenes[l.first].title);
       if (!L.fits) fits = false;
       if (L.box.x + L.box.w > W * (1 - safe.right) + 1 || L.box.y + L.box.h > H * (1 - safe.bottom) || L.box.y < H * safe.top) clear = false;
-    } else for (const ch of chunks(s.text)) {
+    } else for (const ch of chunks(l.text)) {
       const L = layoutCaption(c, W, H, plan.shape, plan.caption, plan.caption === 'Pop' ? [ch.reduce((a, b) => (b.length > a.length ? b : a))] : ch);
       if (!L.fits) fits = false;
       if (L.box.x < 0 || L.box.x + L.box.w > W * (1 - safe.right) || L.box.y + L.box.h > H * (1 - safe.bottom) || L.box.y < H * safe.top) clear = false;
     }
-    const n = words(s.text).length;
-    if (n / s.dur > 4.2) fast.push(i + 1);
-    if (s.dur > 5.5) slow.push(i + 1);
+    if (!l.times && words(l.text).length / l.dur > 4.2) fast.push(l.first + 1);
+  }
+  plan.scenes.forEach((s, i) => {
+    const m = media[s.media];
+    if (isClip(m)) { if (heldFor(s, m) > 0.05) held.push(i + 1); } else if (m && s.dur > 5.5) slow.push(i + 1);
   });
-  const free = plan.scenes.map(s => s.media).filter(id => credits[id]);
+  const free = plan.scenes.map(s => s.media).filter(id => credits[id]), clips = plan.scenes.some(s => isClip(media[s.media])), secs = total(plan);
+  const over = voice ? Math.round((voice.dur + delay - secs) * 10) / 10 : 0;
   return [
     big && noPic.length
-      ? { name: 'Every scene fills the frame', ok: true, note: noPic.length === plan.scenes.length ? 'Words only, set in large type.' : `Scene ${noPic.join(', ')} is words only, set in large type.` }
-      : { name: 'Every scene has a picture', ok: !noPic.length, note: noPic.length ? `Scene ${noPic.join(', ')} uses a plain backdrop. Big type looks better without pictures.` : '' },
+      ? { name: 'Every scene fills the frame', ok: true, note: noPic.length === plan.scenes.length ? 'Words only, set in large type.' : `Scene ${list(noPic)}: words only, set in large type.` }
+      : { name: 'Every scene has a picture', ok: !noPic.length, note: noPic.length ? `Scene ${list(noPic)}: plain backdrop. Big type looks better without pictures.` : '' },
     { name: 'Every caption fits on the frame', ok: fits, note: fits ? '' : 'A word is too long for this caption style. Try another style.' },
     { name: 'Clear of app buttons', ok: clear, note: clear ? '' : 'A caption reaches into the strips where apps draw their buttons.' },
-    { name: 'Each line has time to be read', ok: !fast.length, note: fast.length ? `Scene ${fast.join(', ')} goes by quickly. Give it longer or trim the line.` : '' },
-    { name: 'No picture is held too long', ok: !slow.length, note: slow.length ? `Scene ${slow.join(', ')} holds one picture for over 5.5 s.` : '' },
+    { name: 'Each line has time to be read', ok: !fast.length, note: fast.length ? `Scene ${list(fast)}: goes by quickly. Give it longer or trim the line.` : '' },
+    clips
+      ? { name: 'Every clip lasts its whole scene', ok: !held.length, note: held.length ? `Scene ${list(held)}: the clip ends early, so its last frame is held.` : '' }
+      : { name: 'No picture is held too long', ok: !slow.length, note: slow.length ? `Scene ${list(slow)}: one picture for over 5.5 s.` : '' },
+    ...(voice ? [{ name: 'The voice fits the video', ok: over <= 0.05, note: over > 0.05 ? `The voice runs ${over} s past the end. Match the cuts to it under Sound.` : '' }] : []),
+    ...(secs > 180 ? [{ name: 'Under 3 minutes', ok: false, note: 'Many apps only recommend short videos of up to 3 minutes.' }] : []),
     { name: 'Credits written for all free media', ok: true, note: free.length ? `${new Set(free).size} credited in credits.txt.` : 'No free media used.' }
   ];
 }
@@ -321,200 +327,18 @@ export function runChecks(plan, media, credits) {
 const pad = (n, w = 2) => String(n).padStart(w, '0');
 const stamp = t => `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}:${pad(Math.floor(t) % 60)},${pad(Math.round((t % 1) * 1000) % 1000, 3)}`;
 export function srt(plan) {
-  let t = 0, n = 0; const out = [];
-  for (const s of plan.scenes) {
-    const cs = chunks(s.text), all = cs.flat().length || 1, speak = Math.max(0.6, s.dur - 0.35);
-    let seen = 0;
+  let n = 0; const out = [];
+  for (const l of lines(plan)) {
+    let seen = 0; const cs = chunks(l.text);
     cs.forEach((ch, k) => {
-      const a = t + (seen / all) * speak; seen += ch.length;
-      const b = k === cs.length - 1 ? t + s.dur : t + (seen / all) * speak;
+      const a = l.start + wordStart(l, seen); seen += ch.length;
+      const b = k < cs.length - 1 ? l.start + wordStart(l, seen) : l.times ? Math.min(l.start + l.dur, l.start + l.times[seen] + 0.3) : l.start + l.dur;
       out.push(`${++n}\n${stamp(a)} --> ${stamp(b)}\n${ch.join(' ')}\n`);
     });
-    t += s.dur;
   }
   return out.join('\n');
 }
 
 export async function loadFonts() {
   try { await Promise.all(['800 64px Inter', '700 64px Inter', '500 64px Inter'].map(f => document.fonts.load(f))); } catch { /* falls back to the system font */ }
-}
-
-// Renders the whole reel to a video file. Returns { blob, ext }.
-function sceneTimeAt(plan, t) {
-  let elapsed = 0;
-  for (const s of plan.scenes) {
-    if (t < elapsed + s.dur) return { scene: s, local: t - elapsed };
-    elapsed += s.dur;
-  }
-  const last = plan.scenes[plan.scenes.length - 1];
-  return { scene: last, local: last?.dur || 0 };
-}
-
-async function syncExportVideo(plan, media, t) {
-  const { scene, local } = sceneTimeAt(plan, t);
-  const item = media[scene?.media];
-  if (!item?.video) return;
-  const video = item.video;
-  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : scene.dur;
-  const target = Math.max(0, Math.min(duration - 0.04, local % duration));
-  if (Math.abs(video.currentTime - target) < 0.025 && video.readyState >= 2) return;
-  await new Promise((resolve, reject) => {
-    const done = () => { cleanup(); resolve(); };
-    const fail = () => { cleanup(); reject(new Error('A video clip could not be decoded. Try a different file format.')); };
-    const cleanup = () => { video.removeEventListener('seeked', done); video.removeEventListener('error', fail); };
-    video.addEventListener('seeked', done, { once: true });
-    video.addEventListener('error', fail, { once: true });
-    video.currentTime = target;
-    if (video.readyState >= 2 && Math.abs(video.currentTime - target) < 0.025) done();
-  });
-}
-
-// Renders the whole reel to a video file. Returns { blob, ext }.
-
-async function exportVideoWithAudio(plan, media, canvas, ctx, onProgress, signal, audio) {
-  if (!canvas.captureStream || !('MediaRecorder' in window)) throw new Error('Audio export needs a browser with MediaRecorder and canvas capture. Try the latest Chrome, Edge or Safari.');
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) throw new Error('This browser cannot mix audio. Try a current Chrome, Edge or Safari.');
-  const audioContext = new AudioCtx();
-  await audioContext.resume();
-  const destination = audioContext.createMediaStreamDestination();
-  const voiceGain = audioContext.createGain(); voiceGain.gain.value = Number(audio.voiceVolume ?? 1); voiceGain.connect(destination);
-  const musicGain = audioContext.createGain(); musicGain.gain.value = Number(audio.musicVolume ?? 0.18); musicGain.connect(destination);
-  const voiceAnalyser = audioContext.createAnalyser(); voiceAnalyser.fftSize = 512; voiceGain.connect(voiceAnalyser);
-  const voiceSamples = new Uint8Array(voiceAnalyser.fftSize);
-  const clipGains = new Map(), sources = [], renderMedia = { ...media };
-  let exportStream = null, recorder = null;
-  const decode = async asset => audioContext.decodeAudioData(await asset.blob.arrayBuffer());
-  try {
-    if (audio.voice) { const source = audioContext.createBufferSource(); source.buffer = await decode(audio.voice); source.connect(voiceGain); sources.push(source); }
-    if (audio.music) { const source = audioContext.createBufferSource(); source.buffer = await decode(audio.music); source.loop = true; source.connect(musicGain); sources.push(source); }
-    for (const [id, item] of Object.entries(media)) {
-      if (!item?.video) continue;
-      const video = document.createElement('video');
-      video.src = item.src; video.preload = 'auto'; video.playsInline = true; video.loop = true; video.muted = false;
-      await new Promise((resolve, reject) => { video.onloadeddata = resolve; video.onerror = () => reject(new Error('A video clip could not be prepared for audio export.')); });
-      renderMedia[id] = { ...item, video };
-      const source = audioContext.createMediaElementSource(video), gain = audioContext.createGain();
-      gain.gain.value = 0; source.connect(gain); gain.connect(destination); clipGains.set(video, gain);
-    }
-    const canvasStream = canvas.captureStream(FPS);
-    exportStream = new MediaStream([...canvasStream.getVideoTracks(), ...destination.stream.getAudioTracks()]);
-    const types = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4'];
-    const mimeType = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
-    recorder = new MediaRecorder(exportStream, mimeType ? { mimeType, videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 192_000 } : { videoBitsPerSecond: 6_000_000 });
-    const parts = []; recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
-    const stopped = new Promise(resolve => { recorder.onstop = resolve; });
-    recorder.start(250);
-    const startAt = audioContext.currentTime + 0.08;
-    sources.forEach(source => source.start(startAt));
-    const dur = total(plan), t0 = performance.now();
-    let activeVideo = null, lastScene = null;
-    await new Promise((resolve, reject) => {
-      const tick = async () => {
-        if (signal?.aborted) { recorder.stop(); reject(new DOMException('Stopped', 'AbortError')); return; }
-        const t = Math.min((performance.now() - t0) / 1000, dur - 1 / FPS);
-        const { scene, local } = sceneTimeAt(plan, t);
-        if (scene !== lastScene) {
-          if (activeVideo) { activeVideo.pause(); clipGains.get(activeVideo)?.gain.setTargetAtTime(0, audioContext.currentTime, 0.025); }
-          const nextVideo = renderMedia[scene?.media]?.video || null;
-          if (nextVideo) {
-            const d = Number.isFinite(nextVideo.duration) && nextVideo.duration > 0 ? nextVideo.duration : scene.dur;
-            nextVideo.currentTime = Math.max(0, local % d);
-            clipGains.get(nextVideo)?.gain.setTargetAtTime(Number(audio.clipVolume ?? 0.65), audioContext.currentTime, 0.025);
-            try { await nextVideo.play(); } catch { /* browser may block playback of a silent clip */ }
-          }
-          activeVideo = nextVideo; lastScene = scene;
-        }
-        drawFrame(ctx, plan, renderMedia, t);
-        if (audio.music && audio.voice) {
-          voiceAnalyser.getByteTimeDomainData(voiceSamples);
-          let energy = 0; for (const sample of voiceSamples) { const v = (sample - 128) / 128; energy += v * v; }
-          const speaking = Math.sqrt(energy / voiceSamples.length) > 0.025;
-          musicGain.gain.setTargetAtTime(Number(audio.musicVolume ?? 0.18) * (speaking ? 0.28 : 1), audioContext.currentTime, 0.16);
-        }
-        onProgress?.(Math.min(1, t / dur));
-        if (t >= dur) resolve(); else requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-    if (activeVideo) activeVideo.pause();
-    recorder.stop(); await stopped;
-    exportStream.getTracks().forEach(track => track.stop());
-    return { blob: new Blob(parts, { type: recorder.mimeType || 'video/webm' }), ext: (recorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm' };
-  } finally {
-    if (recorder?.state === 'recording') recorder.stop();
-    exportStream?.getTracks().forEach(track => track.stop());
-    for (const source of sources) { try { source.stop(); } catch {} }
-    for (const item of Object.values(renderMedia)) if (item?.video) item.video.pause();
-    audioContext.close();
-  }
-}
-
-export async function exportVideo(plan, media, onProgress, signal, audio = {}) {
-  const [W, H] = SHAPES[plan.shape];
-  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  const frames = Math.round(total(plan) * FPS);
-  await loadFonts();
-
-  if (audio.voice || audio.music || Object.values(media).some(item => item?.video)) return exportVideoWithAudio(plan, media, canvas, ctx, onProgress, signal, audio);
-
-  let config = null;
-  if ('VideoEncoder' in window) {
-    for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) {
-      const c = { codec, width: W, height: H, bitrate: 6_000_000, framerate: FPS };
-      try { if ((await VideoEncoder.isConfigSupported(c)).supported) { config = c; break; } } catch { /* try the next one */ }
-    }
-  }
-  if (config) {
-    const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H }, fastStart: 'in-memory' });
-    let failed = null;
-    const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { failed = e; } });
-    enc.configure(config);
-    for (let f = 0; f < frames; f++) {
-      if (signal?.aborted) { enc.close(); throw new DOMException('Stopped', 'AbortError'); }
-      if (failed) throw failed;
-      await syncExportVideo(plan, media, f / FPS);
-      drawFrame(ctx, plan, media, f / FPS);
-      const frame = new VideoFrame(canvas, { timestamp: Math.round((f * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
-      enc.encode(frame, { keyFrame: f % (FPS * 2) === 0 });
-      frame.close();
-      if (enc.encodeQueueSize > 6 || f % 10 === 0) await new Promise(r => setTimeout(r, 0));
-      onProgress?.((f + 1) / frames);
-    }
-    await enc.flush(); enc.close();
-    if (failed) throw failed;
-    muxer.finalize();
-    return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), ext: 'mp4' };
-  }
-
-  // Older browsers: record the canvas as it plays, in real time.
-  if (!canvas.captureStream || !('MediaRecorder' in window)) throw new Error('This browser cannot export video. Try a current Chrome, Edge, Safari or Firefox.');
-  const stream = canvas.captureStream(FPS);
-  const rec = new MediaRecorder(stream, { videoBitsPerSecond: 6_000_000 });
-  const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
-  const done = new Promise(r => { rec.onstop = r; });
-  rec.start();
-  const t0 = performance.now(), dur = total(plan);
-  await new Promise((resolve, reject) => {
-    const tick = async () => {
-      if (signal?.aborted) { rec.stop(); reject(new DOMException('Stopped', 'AbortError')); return; }
-      const t = (performance.now() - t0) / 1000;
-      await syncExportVideo(plan, media, Math.min(t, dur - 1 / FPS));
-      drawFrame(ctx, plan, media, Math.min(t, dur - 1 / FPS));
-      onProgress?.(Math.min(1, t / dur));
-      if (t >= dur) resolve(); else requestAnimationFrame(tick);
-    };
-    tick();
-  });
-  rec.stop(); await done;
-  return { blob: new Blob(parts, { type: rec.mimeType || 'video/webm' }), ext: (rec.mimeType || '').includes('mp4') ? 'mp4' : 'webm' };
-}
-
-export function coverJpeg(plan, media) {
-  const [W, H] = SHAPES[plan.shape];
-  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-  const first = plan.scenes[0];
-  drawFrame(canvas.getContext('2d'), plan, media, Math.min(first.dur * 0.6, first.dur - 0.05));
-  return new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
 }

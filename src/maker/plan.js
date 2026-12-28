@@ -1,5 +1,6 @@
 // Turns a script into timed scenes, with or without AI, and finds free pictures.
 import { motionFor, words } from './render.js';
+import { MAX_SCENES } from './timeline.js';
 
 export const SAMPLE = {
   title: 'Three habits of clear design',
@@ -20,7 +21,7 @@ function split(script) {
     }
     if (cur) out.push(cur);
   }
-  return out.slice(0, 14);
+  return out.slice(0, MAX_SCENES);
 }
 
 let uid = 0;
@@ -88,7 +89,7 @@ export function creditsText(plan, credits) {
 }
 
 export function postText(plan) {
-  const body = plan.scenes.map(s => s.text).join(' ');
+  const body = plan.scenes.map(s => s.text.trim()).filter(Boolean).join(' ');
   const tags = [...new Set(words((plan.title || '') + ' ' + body).map(w => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(w => w.length > 5))].slice(0, 5).map(w => '#' + w).join(' ');
   return `${plan.title || plan.scenes[0]?.text || ''}\n\n${body}\n\n${plan.handle ? 'Follow @' + plan.handle.replace(/^@/, '') + ' for more.\n\n' : ''}${tags}\n`;
 }
