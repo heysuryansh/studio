@@ -1,49 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ACCENTS, CAPTIONS, LOOKS, SHAPES, coverJpeg, drawFrame, exportVideo, loadFonts, runChecks, srt, total } from './render.js';
+import { ACCENTS, CAPTIONS, LOOKS, SHAPES, coverJpeg, exportVideo, runChecks, srt, total } from './render.js';
+import Preview from './Preview.jsx';
+import { takeStart } from '../start.js';
 import { SAMPLE, creditsText, durFor, loadImage, planFromScript, planWithAI, postText, scene, searchFree } from './plan.js';
 import { SCRIPT_FORMATS, DEFAULT_FORMAT } from './scriptFormats.js';
 import './maker.css';
 
+// Shown only when the site was built with a script service, so nobody meets a button that cannot work.
+const AI_ON = !!(import.meta.env.VITE_SCRIPT_API_URL || window.STUDIO_AI_API_URL);
 const STEPS = ['Brief', 'Plan', 'Look', 'Make'];
 const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 const text = s => new Blob([s], { type: 'text/plain' });
 
-function syncVideoMedia(plan, media, t) {
-  let elapsed = 0;
-  for (const s of plan.scenes) {
-    if (t < elapsed + s.dur) {
-      const item = media[s.media];
-      if (item?.video) {
-        const v = item.video;
-        const target = Math.max(0, Math.min((v.duration || s.dur) - 0.04, (t - elapsed) % (v.duration || s.dur)));
-        if (Number.isFinite(target) && Math.abs(v.currentTime - target) > 0.12) v.currentTime = target;
-      }
-      return;
-    }
-    elapsed += s.dur;
-  }
-}
-
-function Preview({ plan, media, paused }) {
-  const ref = useRef(null);
-  const [W, H] = SHAPES[plan.shape];
-  useEffect(() => {
-    const ctx = ref.current.getContext('2d'); let raf, t0 = performance.now(), live = true;
-    const dur = total(plan);
-    const tick = now => { if (!live) return; if (dur > 0) { const t = paused ? Math.min(1.2, dur - 0.05) : ((now - t0) / 1000) % dur; syncVideoMedia(plan, media, t); drawFrame(ctx, plan, media, t); } if (!paused) raf = requestAnimationFrame(tick); };
-    loadFonts().then(() => { raf = requestAnimationFrame(tick); });
-    return () => { live = false; cancelAnimationFrame(raf); };
-  }, [plan, media, paused]);
-  return <div className={'mk-preview s' + plan.shape.replace(':', 'x')}><canvas ref={ref} width={W} height={H} aria-label="Live preview of your video" /></div>;
-}
-
 export default function Maker() {
   const [step, setStep] = useState(0);
-  const [title, setTitle] = useState(SAMPLE.title);
-  const [script, setScript] = useState(SAMPLE.script);
+  const [title, setTitle] = useState('');
+  const [script, setScript] = useState('');
   const [handle, setHandle] = useState('');
   const [shape, setShape] = useState('9:16');
-  const [caption, setCaption] = useState('Karaoke');
+  const [caption, setCaption] = useState(CAPTIONS[0]);
   const [look, setLook] = useState('Cinematic');
   const [accent, setAccent] = useState(ACCENTS[0]);
   const [scenes, setScenes] = useState([]);
@@ -76,6 +51,21 @@ export default function Maker() {
 
   const plan = useMemo(() => ({ title, handle, shape, caption, look, accent, scenes }), [title, handle, shape, caption, look, accent, scenes]);
   const checks = useMemo(() => (scenes.length ? runChecks(plan, media, credits) : []), [plan, media, credits]);
+
+  // Words from the home page, or from a link, open straight on the plan with the preview playing.
+  useEffect(() => {
+    const s = takeStart(); if (!s) return;
+    const next = planFromScript(s.title || '', s.text); if (!next.length) return;
+    setTitle(s.title || ''); setScript(s.text); setCaption(s.caption); setAccent(s.accent); setScenes(next); setStep(1);
+    (s.pictures || []).forEach(async (p, i) => {
+      if (!next[i]) return;
+      try {
+        const img = await loadImage(p.src), id = 'x' + i;
+        setMedia(m => ({ ...m, [id]: img })); setCredits(c => ({ ...c, [id]: p.credit })); patch(next[i].id, { media: id });
+      } catch { /* the scene still works as words only */ }
+    });
+  }, []);
+
   const patch = (id, p) => { setResult(null); setScenes(ss => ss.map(s => (s.id === id ? { ...s, ...p } : s))); };
 
   async function makePlan(ai) {
@@ -86,7 +76,7 @@ export default function Maker() {
       const next = ai ? await planWithAI({ title, script, format, tone, language, duration: Number(duration) }) : planFromScript(title, script);
       if (!next.length) { setNote('Write a line or two first.'); return; }
       setScenes(next); setStep(1);
-    } catch (e) { setNote((e.message || 'That did not work.') + ' You can still plan without AI.'); }
+    } catch (e) { setNote(e.message || 'That did not work.'); }
     finally { setBusy(''); }
   }
 
@@ -166,7 +156,8 @@ export default function Maker() {
     finally { setProgress(null); }
   }
 
-  const slug = (title || 'reel').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'reel';
+  const makeNow = () => { setStep(3); make(); };
+  const slug = (title || scenes[0]?.text || 'reel').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'reel';
   const secs = total(plan);
 
   return (
@@ -181,15 +172,15 @@ export default function Maker() {
         <section className="mk-work">
           {step === 0 && <>
             <h1>What is the video about?</h1>
-            <p className="mk-sub">Write the words you want on screen. Each sentence becomes a scene.</p>
-            <label>Title <input value={title} onChange={e => setTitle(e.target.value)} maxLength={60} placeholder="Shown on the first scene" /></label>
+            <p className="mk-sub">Write the words you want on screen. Each line or sentence becomes a scene. <button className="mk-link" onClick={() => { setTitle(SAMPLE.title); setScript(SAMPLE.script); }}>Fill in an example</button></p>
+            <label>Title (optional) <input value={title} onChange={e => setTitle(e.target.value)} maxLength={60} placeholder="Shown on the first scene" /></label>
             <label>Script <textarea rows={7} value={script} onChange={e => setScript(e.target.value)} maxLength={1500} /></label>
             <div className="mk-row">
               <label>Your handle (optional) <input value={handle} onChange={e => setHandle(e.target.value.replace(/\s/g, ''))} maxLength={30} placeholder="yourname" /></label>
               <div className="mk-field"><span>Shape</span><div className="mk-seg">{Object.keys(SHAPES).map(s => <button key={s} className={s === shape ? 'on' : ''} onClick={() => { setShape(s); setResult(null); }}>{s}</button>)}</div></div>
             </div>
             <div className="mk-actions"><button className="mk-primary" onClick={() => makePlan(false)}>Plan my video</button></div>
-            <section className="mk-ai">
+            {AI_ON && <section className="mk-ai">
               <div className="mk-ai-heading"><div><h2>Write the plan with AI</h2><p>Choose a format and let AI turn your idea into a scene-by-scene script.</p></div><span className="mk-ai-tag">100+ formats</span></div>
               <label>Script format
                 <select value={formatCategory} onChange={e => { setFormatCategory(e.target.value); const group = SCRIPT_FORMATS.find(g => g.category === e.target.value); if (group && !group.items.includes(format)) setFormat(group.items[0]); }}>
@@ -214,12 +205,13 @@ export default function Maker() {
               </label>
               <p className="mk-fine">AI requests go through Studio's secure generation service. Your script is sent to the AI provider to create the plan. No visitor API key is needed.</p>
               <div className="mk-actions"><button className="mk-ghost" onClick={() => makePlan(false)}>Plan without AI</button><button className="mk-primary" disabled={!!busy} onClick={() => makePlan(true)}>{busy || 'Generate script with AI'}</button></div>
-            </section>
+            </section>}
           </>}
 
           {step === 1 && <>
             <h1>Here is the plan</h1>
-            <p className="mk-sub">{scenes.length} scenes, {secs.toFixed(1)} seconds. Edit each line, set its duration, and add a photo or video clip.</p>
+            <p className="mk-sub">{scenes.length} {scenes.length === 1 ? 'scene' : 'scenes'}, {secs.toFixed(1)} seconds. Make it now, or change a line, its length or its picture first.</p>
+            <div className="mk-go"><button className="mk-primary" onClick={makeNow}>Make my video</button><button className="mk-ghost" onClick={() => setStep(2)}>Change the look</button></div>
             <input ref={el => (up.el = el)} type="file" accept="image/*,video/*" multiple hidden onChange={onUpload} />
             <ol className="mk-scenes">{scenes.map((s, i) => (
               <li key={s.id}>
@@ -242,7 +234,7 @@ export default function Maker() {
                 </div>
               </li>))}
             </ol>
-            <div className="mk-actions"><button className="mk-ghost" onClick={() => setScenes(ss => [...ss, scene('New line', ss.length)])}>Add a scene</button><button className="mk-primary" onClick={() => setStep(2)}>Choose the look</button></div>
+            <div className="mk-actions"><button className="mk-ghost" onClick={() => setScenes(ss => [...ss, scene('New line', ss.length)])}>Add a scene</button><button className="mk-ghost" onClick={() => setStep(2)}>Change the look</button></div>
           </>}
 
           {step === 2 && <>
@@ -280,23 +272,23 @@ export default function Maker() {
                 <label className="mk-audio-volume">Clip volume <input type="range" min="0" max="1.5" step="0.05" value={clipVolume} onChange={e => setClipVolume(+e.target.value)} /><span>{Math.round(clipVolume * 100)}%</span></label>
               </div>
             </section>
-            <div className="mk-actions"><button className="mk-primary" onClick={() => setStep(3)}>Check and make</button></div>
+            <div className="mk-actions"><button className="mk-primary" onClick={makeNow}>Make my video</button></div>
           </>}
 
           {step === 3 && <>
-            <h1>{result ? 'Your video is ready' : 'Check, then make'}</h1>
+            <h1>{result ? 'Your video is ready' : progress !== null ? 'Making your video' : 'Check, then make'}</h1>
             <p className="mk-sub">{result ? `${secs.toFixed(1)} seconds, ${SHAPES[shape].join(' × ')}, ${(result.size / 1048576).toFixed(1)} MB, ${result.ext.toUpperCase()}.` : 'These are measured on your plan, not assumed.'}</p>
-            <ul className="mk-checks">{checks.map(c => <li key={c.name} className={c.ok ? 'ok' : 'no'}><i aria-hidden="true">{c.ok ? '✓' : '!'}</i><div><b>{c.name}</b>{c.note && <span>{c.note}</span>}</div></li>)}</ul>
+            {result && <div className="mk-go"><button className="mk-primary" onClick={() => save(result.blob, `${slug}.${result.ext}`)}>Download video</button><button className="mk-ghost" onClick={() => setStep(1)}>Change something</button></div>}
             {progress !== null && <div className="mk-progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin="0" aria-valuemax="100"><div style={{ width: progress * 100 + '%' }} /><span>Making your video… {Math.round(progress * 100)}%</span><button className="mk-link" onClick={() => abort.current?.abort()}>Stop</button></div>}
+            <ul className="mk-checks">{checks.map(c => <li key={c.name} className={c.ok ? 'ok' : 'no'}><i aria-hidden="true">{c.ok ? '✓' : '!'}</i><div><b>{c.name}</b>{c.note && <span>{c.note}</span>}</div></li>)}</ul>
             {!result && progress === null && <div className="mk-actions"><button className="mk-primary" onClick={make}>Make the video</button></div>}
             {result && <div className="mk-deliver">
-              <button className="mk-primary" onClick={() => save(result.blob, `${slug}.${result.ext}`)}>Download video</button>
               <button className="mk-ghost" onClick={() => save(result.cover, `${slug}-cover.jpg`)}>Cover image</button>
               <button className="mk-ghost" onClick={() => save(text(srt(plan)), `${slug}-captions.srt`)}>Captions file</button>
               <button className="mk-ghost" onClick={() => save(text(postText(plan)), `${slug}-post.txt`)}>Post text</button>
               <button className="mk-ghost" onClick={() => save(text(creditsText(plan, credits)), `${slug}-credits.txt`)}>Credits</button>
             </div>}
-            {result && <p className="mk-fine">{voice || music || Object.values(media).some(x => x?.type === 'video') ? 'Your selected audio tracks are mixed into the exported video.' : 'Add a voiceover or music in the Sound section if you want audio.'}</p>}
+            {result && <p className="mk-fine">{voice || music || Object.values(media).some(x => x?.type === 'video') ? 'Your selected audio tracks are mixed into the exported video.' : 'This one is silent. Add a voiceover or music under Look, then make it again.'}</p>}
           </>}
           {note && <p className="mk-warn" role="alert">{note}</p>}
         </section>
