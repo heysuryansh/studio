@@ -11,7 +11,8 @@ export const durFor = text => Math.round(clamp(words(text).length / 2.8 + 0.7, 1
 
 function split(script) {
   const out = [];
-  for (const s of script.replace(/\s+/g, ' ').split(/(?<=[.!?।])\s+/).map(x => x.trim()).filter(Boolean)) {
+  // a new line starts a new scene, and so does the end of a sentence
+  for (const s of script.split(/\n+|(?<=[.!?।])\s+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean)) {
     if (words(s).length <= 14) { out.push(s); continue; }
     let cur = '';
     for (const part of s.split(/(?<=[,;:])\s+/)) {

@@ -6,7 +6,8 @@ export const FPS = 30;
 export const SHAPES = { '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080] };
 // Areas where Reels and TikTok draw their own buttons, as fractions of the frame.
 export const SAFE = { '9:16': { top: 0.1, bottom: 0.2, right: 0.14 }, '1:1': { top: 0.04, bottom: 0.06, right: 0.04 }, '16:9': { top: 0.05, bottom: 0.08, right: 0.04 } };
-export const CAPTIONS = ['Karaoke', 'Pop', 'Box', 'Bar', 'Outline', 'Typewriter', 'Marker', 'Minimal'];
+// 'Big type' fills the frame with the words themselves, so a scene needs no picture.
+export const CAPTIONS = ['Big type', 'Karaoke', 'Pop', 'Box', 'Bar', 'Outline', 'Typewriter', 'Marker', 'Minimal'];
 export const LOOKS = {
   Plain: 'none',
   Cinematic: 'contrast(1.12) saturate(0.82) brightness(0.9)',
@@ -14,7 +15,7 @@ export const LOOKS = {
   Bold: 'contrast(1.2) saturate(1.35)',
   Vintage: 'sepia(0.38) contrast(0.95) saturate(0.9)'
 };
-export const ACCENTS = ['#e8b84a', '#ffffff', '#5ee0c1', '#ff7a59', '#8ab4ff'];
+export const ACCENTS = ['#74bcff', '#e8b84a', '#5ee0c1', '#ff7a59', '#ffffff'];
 const MOTIONS = ['Zoom in', 'Pan right', 'Zoom out', 'Pan left'];
 export const motionFor = i => MOTIONS[i % MOTIONS.length];
 const FONT = 'Inter, system-ui, sans-serif';
@@ -59,15 +60,12 @@ function drawPicture(ctx, W, H, img, motion, p, alpha) {
   ctx.globalAlpha = 1;
 }
 
-function drawBackdrop(ctx, W, H, i) {
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  const sets = [['#1b2440', '#4a2a5e'], ['#10283a', '#1f5a5e'], ['#2a1f3d', '#6a3a4a'], ['#14213d', '#33415c']];
-  const [a, b] = sets[i % sets.length];
-  g.addColorStop(0, a); g.addColorStop(1, b);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const r = ctx.createRadialGradient(W * 0.25, H * 0.3, 0, W * 0.25, H * 0.3, W * 0.7);
-  r.addColorStop(0, 'rgba(232,184,74,0.22)'); r.addColorStop(1, 'rgba(232,184,74,0)');
-  ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
+// A scene without a picture gets one flat colour. Big type alternates ink and the accent;
+// the other caption styles are drawn in white, so they always sit on ink.
+const INK = '#15171c';
+function wordScene(plan, i) {
+  if (plan.caption !== 'Big type' || i % 2 === 0) return { bg: INK, fg: '#ffffff', hi: plan.accent };
+  return { bg: plan.accent, fg: INK, hi: INK };
 }
 
 function wrap(ctx, text, maxW) {
@@ -82,6 +80,48 @@ function wrap(ctx, text, maxW) {
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+}
+
+// Big type: the largest size at which the whole line fits inside the safe area.
+function layoutBig(ctx, W, H, shape, text, low) {
+  const u = Math.min(W, H) / 1080, safe = SAFE[shape];
+  const side = Math.max(0.08, safe.right), maxW = W * (1 - 2 * side);
+  const top = H * (safe.top + (low ? 0.2 : 0.03)), bottom = H * (1 - safe.bottom - 0.02);
+  const all = words(text);
+  let size, lines, lh;
+  for (size = 190 * u; size > 44 * u; size -= 6 * u) {
+    ctx.font = `800 ${size}px ${FONT}`; lh = size * 1.08;
+    const space = ctx.measureText(' ').width; lines = [[]]; let lw = 0, wide = false;
+    all.forEach((word, idx) => {
+      const w = ctx.measureText(word).width; if (w > maxW) wide = true;
+      if (lines[lines.length - 1].length && lw + space + w > maxW) { lines.push([]); lw = 0; }
+      const line = lines[lines.length - 1], x = lw + (line.length ? space : 0);
+      line.push({ word, idx, x, w }); lw = x + w;
+    });
+    if (!wide && lines.length * lh <= bottom - top && lines.length <= 7) break;
+  }
+  const h = lines.length * lh, y0 = top + (bottom - top - h) / 2;
+  const width = Math.max(...lines.map(l => (l.length ? l[l.length - 1].x + l[l.length - 1].w : 0)));
+  return { size, lh, lines, x: W * side, y0, n: all.length, box: { x: W * side, y: y0, w: width, h }, fits: width <= maxW + 1 && h <= bottom - top + 1 };
+}
+
+function drawBig(ctx, W, H, plan, s, i, lt, hasPicture) {
+  if (!s.text.trim()) return;
+  const L = layoutBig(ctx, W, H, plan.shape, s.text, !!s.title);
+  const tone = hasPicture ? { fg: '#ffffff', hi: plan.accent } : wordScene(plan, i);
+  const speak = Math.max(0.5, s.dur - 0.7), at = (lt / speak) * L.n;
+  ctx.font = `800 ${L.size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  if (hasPicture) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = L.size * 0.22; }
+  L.lines.forEach((line, li) => {
+    const y = L.y0 + li * L.lh + L.size * 0.86;
+    for (const it of line) {
+      const p = ease((at - it.idx) / 0.9 + 0.25), now = Math.floor(at) === it.idx && it.idx < L.n;
+      ctx.globalAlpha = 0.24 + 0.76 * p;
+      ctx.fillStyle = now ? tone.hi : tone.fg;
+      ctx.fillText(it.word, L.x + it.x, y + (1 - p) * L.size * 0.1);
+    }
+  });
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
 }
 
 // Lays out one caption chunk and returns where each word goes plus the box the caption fills.
@@ -172,15 +212,15 @@ function drawCaption(ctx, W, H, plan, s, lt) {
   }
 }
 
-function drawHeader(ctx, W, H, plan, s, i, lt) {
+function drawHeader(ctx, W, H, plan, s, i, lt, tone) {
   const u = Math.min(W, H) / 1080;
   const safe = SAFE[plan.shape];
   let y = H * safe.top;
   if (plan.handle) {
     const r = 34 * u, x = 56 * u;
-    ctx.fillStyle = plan.accent; ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, Math.PI * 2); ctx.fill();
-    ctx.font = `700 ${34 * u}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 10 * u;
+    ctx.fillStyle = tone.hi; ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `700 ${34 * u}px ${FONT}`; ctx.fillStyle = tone.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    if (tone.fg !== INK) { ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 10 * u; }
     ctx.fillText('@' + plan.handle.replace(/^@/, ''), x + r * 2 + 18 * u, y + r);
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     y += r * 2 + 44 * u;
@@ -190,10 +230,10 @@ function drawHeader(ctx, W, H, plan, s, i, lt) {
   ctx.globalAlpha = a;
   ctx.font = `700 ${78 * u}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   const lines = wrap(ctx, s.title, W * 0.82).slice(0, 3);
-  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 18 * u; ctx.fillStyle = '#fff';
+  if (tone.fg !== INK) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 18 * u; } ctx.fillStyle = tone.fg;
   lines.forEach((line, li) => ctx.fillText(line, W / 2, y + 78 * u + li * 94 * u + (1 - a) * 20 * u));
   ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-  ctx.fillStyle = plan.accent;
+  ctx.fillStyle = tone.hi;
   rounded(ctx, W / 2 - 74 * u * a, y + 78 * u + (lines.length - 1) * 94 * u + 36 * u, 148 * u * a, 8 * u, 4 * u); ctx.fill();
   ctx.globalAlpha = 1;
 }
@@ -209,14 +249,24 @@ export function drawFrame(ctx, plan, media, t) {
   const img = media[s.media];
   const filter = LOOKS[plan.look] || 'none';
   if ('filter' in ctx) ctx.filter = filter;
-  if (img) drawPicture(ctx, W, H, img, s.motion, p, 1); else drawBackdrop(ctx, W, H, i);
+  if (img) drawPicture(ctx, W, H, img, s.motion, p, 1);
+  else {
+    if ('filter' in ctx) ctx.filter = 'none';
+    // the new colour rises over the last one, so the cut reads as a page turning
+    const up = i > 0 && !media[plan.scenes[i - 1].media] ? ease(lt / 0.32) : 1;
+    ctx.fillStyle = up < 1 ? wordScene(plan, i - 1).bg : wordScene(plan, i).bg; ctx.fillRect(0, 0, W, H);
+    if (up < 1) { ctx.fillStyle = wordScene(plan, i).bg; ctx.fillRect(0, H * (1 - up), W, H * up); }
+  }
   // short crossfade from the previous scene
   if (i > 0 && lt < 0.3) {
     const prev = plan.scenes[i - 1], pi = media[prev.media];
     if (pi) drawPicture(ctx, W, H, pi, prev.motion, 1, 1 - lt / 0.3);
   }
   if ('filter' in ctx) ctx.filter = 'none';
+  const big = plan.caption === 'Big type';
+  if (img && big) { ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, W, H); }
   // scrims keep text readable over any picture
+  if (img) {
   const top = ctx.createLinearGradient(0, 0, 0, H * 0.34);
   top.addColorStop(0, 'rgba(0,0,0,0.55)'); top.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = top; ctx.fillRect(0, 0, W, H * 0.34);
@@ -228,8 +278,9 @@ export function drawFrame(ctx, plan, media, t) {
     v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.5)');
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   }
-  drawHeader(ctx, W, H, plan, s, i, lt);
-  drawCaption(ctx, W, H, plan, s, lt);
+  }
+  drawHeader(ctx, W, H, plan, s, i, lt, img ? { fg: '#ffffff', hi: plan.accent } : wordScene(plan, i));
+  if (big) drawBig(ctx, W, H, plan, s, i, lt, !!img); else drawCaption(ctx, W, H, plan, s, lt);
 }
 
 // The checks Studio can really measure in a browser. Each returns { name, ok, note }.
@@ -239,8 +290,13 @@ export function runChecks(plan, media, credits) {
   const safe = SAFE[plan.shape];
   const noPic = plan.scenes.map((s, i) => (media[s.media] ? 0 : i + 1)).filter(Boolean);
   let clear = true, fits = true; const fast = [], slow = [];
+  const big = plan.caption === 'Big type';
   plan.scenes.forEach((s, i) => {
-    for (const ch of chunks(s.text)) {
+    if (big) {
+      const L = layoutBig(c, W, H, plan.shape, s.text, !!s.title);
+      if (!L.fits) fits = false;
+      if (L.box.x + L.box.w > W * (1 - safe.right) + 1 || L.box.y + L.box.h > H * (1 - safe.bottom) || L.box.y < H * safe.top) clear = false;
+    } else for (const ch of chunks(s.text)) {
       const L = layoutCaption(c, W, H, plan.shape, plan.caption, plan.caption === 'Pop' ? [ch.reduce((a, b) => (b.length > a.length ? b : a))] : ch);
       if (!L.fits) fits = false;
       if (L.box.x < 0 || L.box.x + L.box.w > W * (1 - safe.right) || L.box.y + L.box.h > H * (1 - safe.bottom) || L.box.y < H * safe.top) clear = false;
@@ -251,7 +307,9 @@ export function runChecks(plan, media, credits) {
   });
   const free = plan.scenes.map(s => s.media).filter(id => credits[id]);
   return [
-    { name: 'Every scene has a picture', ok: !noPic.length, note: noPic.length ? `Scene ${noPic.join(', ')} uses a plain backdrop.` : '' },
+    big && noPic.length
+      ? { name: 'Every scene fills the frame', ok: true, note: noPic.length === plan.scenes.length ? 'Words only, set in large type.' : `Scene ${noPic.join(', ')} is words only, set in large type.` }
+      : { name: 'Every scene has a picture', ok: !noPic.length, note: noPic.length ? `Scene ${noPic.join(', ')} uses a plain backdrop. Big type looks better without pictures.` : '' },
     { name: 'Every caption fits on the frame', ok: fits, note: fits ? '' : 'A word is too long for this caption style. Try another style.' },
     { name: 'Clear of app buttons', ok: clear, note: clear ? '' : 'A caption reaches into the strips where apps draw their buttons.' },
     { name: 'Each line has time to be read', ok: !fast.length, note: fast.length ? `Scene ${fast.join(', ')} goes by quickly. Give it longer or trim the line.` : '' },

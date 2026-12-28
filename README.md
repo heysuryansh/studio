@@ -2,35 +2,46 @@
 
 # Studio
 
-**A sentence in. A checked, finished video out.**
+**Type a few lines. Download a video.**
 
-Make a reel from a few lines of script, or record your screen and walk through<br>
-your own product. It all runs in your browser.
+Each line becomes a scene, right in your browser.<br>
+Free, no account, and your words never leave your device.
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-1f6feb)](LICENSE)
 ![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-1f6feb)
 ![No sign-up, no key](https://img.shields.io/badge/no%20sign--up-no%20key-1f6feb)
 
-[Try it now](https://heysuryansh.github.io/studio/) · [Case study](https://heysuryansh.github.io/studio/#/play/Main) · [Record your screen](https://heysuryansh.github.io/studio/#/record) · [Companion extension](extension)
+### [Try it now →](https://heysuryansh.github.io/studio/)
 
-[<img src="docs/banner.png" alt="Studio: one sentence in, one video out" width="720">](https://heysuryansh.github.io/studio/)
+[<img src="docs/demo.gif" alt="Typing three lines into Studio, pressing Make my video, and getting a finished MP4" width="820">](https://heysuryansh.github.io/studio/)
 
-<!--
-  Demo loop goes here once recorded:
-  <img src="docs/demo.gif" alt="Studio in use" width="720">
-  Record it with Studio itself at #/record, 10 to 15 seconds, silent, 1200 px wide, under 8 MB.
-  Show: type a script, pick a caption style by eye, download. Then drop the file in docs/ and
-  uncomment the line above.
--->
-
-<sub>No sign-up, no install, no key, nothing uploaded.</sub>
+[Record your screen](https://heysuryansh.github.io/studio/#/record) · [Case study](https://heysuryansh.vercel.app/work/studio.html) · [Companion extension](extension)
 
 </div>
 
+## Type this, get this
+
+Each video came straight out of the app. Click one to start with its words.
+
+| [<img src="public/samples/update.jpg" alt="A words-only product update reel" width="220">](https://heysuryansh.github.io/studio/#/make?example=update) | [<img src="public/samples/tips.jpg" alt="A words-only tips reel" width="220">](https://heysuryansh.github.io/studio/#/make?example=tips) | [<img src="public/samples/stars.jpg" alt="A reel with night-sky pictures" width="220">](https://heysuryansh.github.io/studio/#/make?example=stars) |
+| :-- | :-- | :-- |
+| We shipped dark mode today.<br>Your eyes can rest now.<br>Find it in Settings, under Appearance.<br>Tell us what to darken next. | Most screens ask you to read before you can act.<br>Start with the one thing people came to do.<br>Put it where the eye lands first.<br>Then remove a step and test again. | Want to see more stars tonight?<br>First, get away from the city lights.<br>Give your eyes twenty minutes in the dark.<br>Then look up and find the Milky Way. |
+
+## How it works
+
+1. **Type.** Write what the video should say. A new line is a new scene, and the preview plays it as you go.
+2. **Look it over.** Every scene is listed. Change a line, add a picture, or pick another caption style by eye.
+3. **Download.** Studio checks that every caption fits, then hands you the video, a cover image, captions and post text.
+
+You can also link straight to a video in progress: `https://heysuryansh.github.io/studio/#/make?say=Your%20words%20here`
 
 ## Features
 
-🎬 **Make a reel** from a few lines of script: timed scenes, free pictures, 8 caption styles, 5 colour grades, MP4 at 1080 px
+🎬 **Make a reel** from a few lines: timed scenes, 9 caption styles, 5 colour grades, MP4 at 1080 px
+
+🔠 **No pictures needed.** Big type fills the frame with your words, or add your own photos and clips
+
+🎵 **Add a voiceover or music**, recorded in the page or from a file
 
 🎥 **Record** your whole screen, one window, one tab, a dragged area, or just your camera
 
@@ -56,7 +67,7 @@ your own product. It all runs in your browser.
 
 |  | What you get | How real is it |
 | --- | --- | --- |
-| **Make a reel** | Write a script, get timed scenes, pick pictures, choose from 8 caption styles and 5 colour grades, download the video (MP4, 1080 px), cover image, captions file, post text and picture credits | **Real.** The video is made on your device |
+| **Make a reel** | Write a script, get timed scenes, pick pictures, choose from 9 caption styles and 5 colour grades, download the video (MP4, 1080 px), cover image, captions file, post text and picture credits | **Real.** The video is made on your device |
 | **Record my screen** | Screen, window, tab, area or camera, with microphone and page sound, countdown, pause, auto-stop, camera circle, then download or save to Drive | **Real.** The recording is made on your device |
 | **Play the product** | Every designed screen, desktop and mobile, clickable from start to finish | **Prototype** with sample content |
 | **Agentic product demo** | The designed flow where Studio signs in, walks your product and records it for you | **Prototype.** Driving a live product needs the real engine below |
@@ -74,7 +85,7 @@ Six choices shape the product. Each one came with something I said no to.
 5. **The phone decides, the desktop makes.** The phone is built for the seconds it takes to approve a plan. _Said no to_ a full editor squeezed onto a phone.
 6. **Blue means the agent.** Blue is only the agent acting or proposing, ink is yours, amber is a gap, green is a passed check. _Said no to_ a dark, cinematic editor theme.
 
-[Read the full case study →](https://heysuryansh.github.io/studio/#/play/Main) It covers the problem, the motion rules, the visual system and what I would test next.
+[Read the full case study →](https://heysuryansh.vercel.app/work/studio.html) It covers the problem, the motion rules, the visual system and what I would test next.
 
 ## The companion extension
 
@@ -106,9 +117,9 @@ Source: [product-studio](https://github.com/heysuryansh/product-studio) · [reel
 
 ## What leaves your browser
 
-- **Your script, pictures, recordings and finished video:** nothing. They stay on your device.
+- **Your words, pictures, recordings and finished video:** nothing. They stay on your device.
 - **Free pictures:** if you search, your search words go to Wikimedia Commons, and the pictures load from there. Only pictures whose licence allows reuse are shown, and the credits are written for you.
-- **AI script plan:** script briefs are sent through the Studio AI Worker to Groq for generation. Provider credentials stay server-side. The AI Worker must be deployed and configured by the site owner; visitors do not need API keys.
+- **AI script plan:** off, and hidden, on the public site. If you build your own copy with the Worker below, your script goes through it to Groq.
 - **Save to Drive:** only if you press it. The file goes from your browser straight to Google with the narrow `drive.file` scope, which can only touch files this app created. Studio has no server in the middle and keeps no copy.
 - Fonts load from Google Fonts.
 
@@ -116,7 +127,7 @@ A content security policy in the page allows only those destinations, and Google
 
 ## AI script generation setup
 
-The optional Cloudflare Worker in `worker/` powers AI script generation. Create a Groq API key, deploy the Worker, and set it as a secret with `npx wrangler secret put GROQ_API_KEY`. Configure `VITE_SCRIPT_API_URL` to the deployed Worker origin when building the site. The Worker applies a basic per-IP request limit. Groq free-tier availability and limits can change. Do not put provider keys in the frontend.
+Off unless you build with a Worker address, and the button stays hidden until then. The optional Cloudflare Worker in `worker/` powers it. Create a Groq API key, deploy the Worker, and set it as a secret with `npx wrangler secret put GROQ_API_KEY`. Configure `VITE_SCRIPT_API_URL` to the deployed Worker origin when building the site. The Worker applies a basic per-IP request limit. Groq free-tier availability and limits can change. Do not put provider keys in the frontend.
 
 ## Save to Drive setup
 
@@ -130,7 +141,8 @@ Visitors sign in to their own Google account in Google's own window. Studio neve
 
 ## Known limits
 
-- No voice and no music in reels. Add sound in the app you post from.
+- Studio does not write the script for you. You type the lines.
+- A reel is silent unless you add a voiceover or music. With sound, it is recorded in real time and some browsers save WebM.
 - MP4 export needs a current Chrome, Edge or Safari. Other browsers fall back to a WebM recording made in real time.
 - Captions are timed evenly across each scene, not to speech.
 - Screen recording needs a computer. No mobile browser allows it, and Chrome and Edge only offer page sound when you share a tab.

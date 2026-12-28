@@ -14,7 +14,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   if (path.startsWith('play/')) return <Player name={path.slice(5)} />;
-  if (path === 'make') return <Suspense fallback={<p className="loading">Loading the reel maker…</p>}><Maker /></Suspense>;
+  if (path.split('?')[0] === 'make') return <Suspense fallback={<p className="loading">Loading the reel maker…</p>}><Maker /></Suspense>;
   if (path === 'record') return <Suspense fallback={<p className="loading">Loading the recorder…</p>}><Recorder /></Suspense>;
   return <Home />;
 }
