@@ -15,7 +15,8 @@ function policy(withGoogle, scriptApi) {
   };
   return [
     "default-src 'none'",
-    "script-src 'self'" + (withGoogle ? google.script : ''),
+    // wasm-unsafe-eval lets the sound encoder run in browsers that have none of their own
+    "script-src 'self' 'wasm-unsafe-eval'" + (withGoogle ? google.script : ''),
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com" + (withGoogle ? google.style : ''),
     'font-src https://fonts.gstatic.com',
     "img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org" + (withGoogle ? google.img : ''),
