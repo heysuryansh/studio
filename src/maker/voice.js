@@ -9,6 +9,13 @@ export async function decode(blob) {
   try { return await ctx.decodeAudioData(await blob.arrayBuffer()); } catch { throw new Error('That sound file could not be read. Try an MP3, M4A or WAV.'); }
 }
 
+// The shape of a sound for drawing: 20 heights a second, the tallest being 1.
+export function peaks(buffer) {
+  const d = buffer.getChannelData(0), n = Math.floor(buffer.sampleRate / 20), out = [];
+  for (let i = 0; i < d.length; i += n) { let m = 0; for (let k = i; k < Math.min(d.length, i + n); k += 8) if (Math.abs(d[k]) > m) m = Math.abs(d[k]); out.push(m); }
+  const top = Math.max(0.01, ...out); return out.map(x => x / top);
+}
+
 // Loudness over time, and the stretches where someone is speaking.
 export function listen(samples, rate) {
   const n = Math.max(1, Math.floor(rate * STEP)), db = [];

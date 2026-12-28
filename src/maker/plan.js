@@ -25,7 +25,7 @@ function split(script) {
 }
 
 let uid = 0;
-export const scene = (text, i, title = '') => ({ id: ++uid, text, title, dur: durFor(text), motion: motionFor(i), media: null });
+export const scene = (text, i, title = '') => ({ id: ++uid, text, title, dur: durFor(text), motion: motionFor(i), media: null, via: i ? 'Fade' : null, viaSecs: 0.4 });
 export function planFromScript(title, script) {
   return split(script).map((t, i) => scene(t, i, i === 0 ? title.trim() : ''));
 }
