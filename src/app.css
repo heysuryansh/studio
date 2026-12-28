@@ -62,6 +62,7 @@ body, .mk { font-family: "Inter Tight", system-ui, sans-serif; }
 .starters { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .starters button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #EAEAEA; color: var(--ink); font-size: 14px; font-weight: 500; }
 .starters button:hover { background: #DEDEDE; }
+.starters a { color: var(--ink); font-weight: 500; text-underline-offset: 3px; }
 .fine { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
 .live { position: relative; width: min(350px, calc((100vh - 150px) * 9 / 16)); min-width: 250px; }
 .live .mk-preview { width: 100%; border-radius: 22px; }

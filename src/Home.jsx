@@ -99,10 +99,11 @@ function Command({ name, text }) {
 const ASKED = [
   ['Is it free?', <>Yes. There is no account, no trial and no watermark. The code is <a href="https://github.com/heysuryansh/studio">open source</a> under the MIT licence.</>],
   ['Does anything leave my device?', <>Your words, pictures and finished video stay in your browser. If you search for a free picture, only the search words go to Wikimedia Commons. The page loads its fonts from Google Fonts.</>],
-  ['How long does it take?', <>A words-only video is usually ready in seconds. Pictures take longer, and it depends on your device.</>],
+  ['How long does it take?', <>A words-only video is usually ready in seconds. Footage takes longer, and it depends on your device.</>],
   ['Can it write the script for me?', <>Not yet. You write the lines, and Studio handles the scenes, the timing and the type.</>],
-  ['Can I add pictures, a voice or music?', <>Yes. Add your own photos or clips to any scene, or find free ones with the credits written for you. Under Look you can record a voiceover or add music. A video with sound is made in real time, and some browsers save it as WebM.</>],
-  ['Which browsers work?', <>A current Chrome, Edge or Safari makes an MP4. Others may save WebM. Recording your screen needs a computer.</>]
+  ['Can I edit my own footage?', <>Yes. Add up to 60 clips at once, then trim, speed up, slow down, cut and reorder them. One line of words can run across several clips.</>],
+  ['Can I add a voice or music?', <>Yes, under Look. Record a voiceover or add a file, and Studio moves the cuts and captions to where each line is said. Music and clip sound dip while the voice speaks.</>],
+  ['Which browsers work?', <>Making a video needs a current Chrome, Edge or Safari, and it is always an MP4. iPhone clips open best in Safari, or in Chrome on a Mac. Recording your screen needs a computer.</>]
 ];
 
 export default function Home() {
@@ -128,6 +129,7 @@ export default function Home() {
             <p className="lede">Studio turns each line into a scene, right here in your browser.</p>
             <Box id="say" text={text} setText={setText} />
             <Starters id="say" setText={setText} />
+            <p className="starters">Filmed it already? <a href="#/make?clips">Start from your clips</a></p>
             <p className="fine">Free, no account. Your words and video never leave your device.</p>
           </div>
           <LiveReel text={text} />
